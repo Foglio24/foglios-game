@@ -2,7 +2,7 @@
 // Chi ha il turno sceglie verità, obbligo oppure «non ho mai» (che vale per tutti).
 // Verità fatta: 1 punto. Obbligo fatto: 2 punti. Chi passa beve (o fa una penitenza).
 // A «non ho mai» chi l'ha fatto beve un sorso. Alla fine: classifica dei più coraggiosi e di chi ha bevuto di più.
-import CARTE from './carte.js?v=1';
+import CARTE from './carte.js?v=2';
 
 export const POSTI = 16;
 export const TEMPI = { scegli: 30000, nhm: 30000, esito: 6000, assente: 3000 };
