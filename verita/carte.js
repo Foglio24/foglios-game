@@ -724,7 +724,7 @@ export default {
 "v": false
 },
 {
-"t": "Che tipo di nonno o di nonna sarà {altro} da vecchio?",
+"t": "Come immagini {altro} tra cinquant'anni?",
 "v": false
 },
 {
@@ -1178,7 +1178,7 @@ export default {
 "v": false
 },
 {
-"t": "Qual è il soprannome che davi di nascosto a un professore?",
+"t": "Qual è lo scherzo più riuscito che hai fatto a scuola, e chi ne ha pagato le conseguenze?",
 "v": false
 },
 {
@@ -1582,7 +1582,7 @@ export default {
 "v": false
 },
 {
-"t": "Qual è l'aneddoto che i tuoi genitori raccontano sempre per metterti in imbarazzo?",
+"t": "Qual è la cosa che i tuoi genitori ancora non sanno e che stasera puoi finalmente confessare?",
 "v": false
 },
 {
@@ -1678,7 +1678,7 @@ export default {
 "v": false
 },
 {
-"t": "In quale epoca storica {altro} sarebbe più a suo agio, e perché?",
+"t": "Se {altro} avesse un'insegna al neon sopra la testa, cosa ci sarebbe scritto?",
 "v": false
 },
 {
@@ -2172,7 +2172,7 @@ export default {
 "v": false
 },
 {
-"t": "Con chi tra i presenti non usciresti mai, nemmeno se fosse l'ultima persona sulla Terra?",
+"t": "Con chi tra i presenti finiresti a litigare già al primo appuntamento, e per cosa?",
 "v": false
 },
 {
@@ -3818,11 +3818,11 @@ export default {
 "v": false
 },
 {
-"t": "Apri la galleria, conta dieci foto dall'alto e mostra quella che esce, senza poterla scartare.",
+"t": "Conta dieci foto dall'alto nella galleria e descrivi a parole quella che esce: mostrarla è facoltativo.",
 "v": false
 },
 {
-"t": "Apri la cartella delle foto eliminate di recente e mostra la prima che c'è.",
+"t": "Racconta l'ultimo screenshot che hai fatto e a cosa ti serviva davvero.",
 "v": false
 },
 {
@@ -3938,7 +3938,7 @@ export default {
 "v": false
 },
 {
-"t": "Fai il navigatore satellitare e guida {altro} dal letto al frigorifero di casa sua.",
+"t": "Fai l'annuncio di un capotreno che spiega un ritardo di tre ore con una scusa assurda.",
 "v": false
 },
 {
@@ -3946,7 +3946,7 @@ export default {
 "v": false
 },
 {
-"t": "Lascia che il gruppo inventi tre commenti cattivi su di te e rispondi come un influencer offeso.",
+"t": "Lascia che il gruppo inventi tre commenti scherzosi su una tua foto immaginaria e rispondi come un influencer offeso.",
 "v": false
 },
 {
@@ -4062,7 +4062,7 @@ export default {
 "v": false
 },
 {
-"t": "Fai una gara di sguardi con {altro}: chi ride o distoglie lo sguardo per primo perde.",
+"t": "Sfida {altro} a chi dice più marche di automobili: una a testa, perde chi si blocca per primo.",
 "v": false
 },
 {
@@ -4070,7 +4070,7 @@ export default {
 "v": false
 },
 {
-"t": "Resta immobile come una statua per 30 secondi mentre gli altri cercano di farti ridere.",
+"t": "Racconta una barzelletta senza mai ridere: se ridi prima della fine, ricominci da capo.",
 "v": false
 },
 {
@@ -4086,7 +4086,7 @@ export default {
 "v": false
 },
 {
-"t": "Tieni un cubetto di ghiaccio in mano per un minuto senza lamentarti.",
+"t": "Tieni un cubetto di ghiaccio in mano per 20 secondi facendo finta che sia bollente.",
 "v": false
 },
 {
@@ -4098,7 +4098,7 @@ export default {
 "v": false
 },
 {
-"t": "Gioca a morra cinese con {altro}: chi perde fa il verso della foca.",
+"t": "Fai pari o dispari con {altro}: chi perde fa il verso della foca.",
 "v": false
 },
 {
@@ -4150,7 +4150,7 @@ export default {
 "v": false
 },
 {
-"t": "Fai finta di essere un cantante lirico e canta la lista della spesa.",
+"t": "Canta le istruzioni di un elettrodomestico come se fossero un'aria d'opera.",
 "v": false
 },
 {
@@ -4178,7 +4178,7 @@ export default {
 "v": true
 },
 {
-"t": "Fai un trenino con chi ci sta intorno alla stanza, cantando una sigla a scelta.",
+"t": "Insegna al gruppo la coreografia di un tormentone estivo e ballatela tutti insieme, chi ci sta.",
 "v": true
 },
 {
@@ -4198,11 +4198,11 @@ export default {
 "v": true
 },
 {
-"t": "Dai il telefono sbloccato a {altro} per 30 secondi: può guardare solo la galleria.",
+"t": "Scegli tu tre foto dalla galleria, mostrale a {altro} e fagli indovinare dove le hai scattate.",
 "v": true
 },
 {
-"t": "Lascia che {altro} scriva dal tuo telefono un messaggio innocuo all'ultima chat aperta.",
+"t": "Lascia che {altro} ti detti un messaggio innocuo per un tuo amico: leggilo bene e, se ti va, invialo.",
 "v": true
 },
 {
@@ -4214,11 +4214,11 @@ export default {
 "v": true
 },
 {
-"t": "Organizza un abbraccio di gruppo con chi ci sta e restate stretti per dieci secondi.",
+"t": "Fai un monumento vivente con almeno due giocatori che ci stanno e dagli un titolo solenne.",
 "v": true
 },
 {
-"t": "Dirigi una foto di gruppo con pose assurde scelte da te, senza pubblicarla.",
+"t": "Ricrea con il gruppo un quadro famoso in un minuto, usando quello che trovate nella stanza.",
 "v": true
 },
 {
@@ -4234,7 +4234,7 @@ export default {
 "v": true
 },
 {
-"t": "Fai il giro del tavolo e batti il cinque a tutti, con una mossa diversa ogni volta.",
+"t": "Inventa una stretta di mano segreta in cinque mosse con chi ci sta e mostratela a tutti.",
 "v": true
 },
 {
@@ -4254,7 +4254,7 @@ export default {
 "v": true
 },
 {
-"t": "A occhi chiusi, assaggia tre cose commestibili scelte dal gruppo e indovina cosa sono.",
+"t": "A occhi chiusi, assaggia tre cose da mangiare scelte dal gruppo e indovina cosa sono. Prima di' a tutti le tue allergie.",
 "v": true
 },
 {
@@ -4318,8 +4318,8 @@ export default {
 "v": true
 },
 {
-"t": "Fai il passaparola: sussurra una frase assurda al vicino e scoprite cosa arriva all'ultimo.",
-"v": true
+"t": "Comincia una storia con una frase: ogni giocatore ne aggiunge una e tu inventi il finale.",
+"v": false
 },
 {
 "t": "Lascia che il giocatore alla tua sinistra scelga il tuo posto per il resto del giro.",
@@ -4358,7 +4358,7 @@ export default {
 "v": true
 },
 {
-"t": "Fai assaggiare al gruppo la cosa più strana che hai in dispensa, assaggiandola per primo.",
+"t": "Assaggia la cosa più strana che hai in dispensa e offrila a chi ha il coraggio di provarla.",
 "v": true
 },
 {
@@ -4410,7 +4410,7 @@ export default {
 "v": true
 },
 {
-"t": "Riordina il gruppo in fila per data di nascita in 30 secondi, senza fare domande a voce.",
+"t": "Fai costruire al gruppo, in 30 secondi, la torre più alta possibile con oggetti che non si rompono.",
 "v": true
 }
 ],
@@ -4616,7 +4616,7 @@ export default {
 "v": true
 },
 {
-"t": "Scorri le tue chat e di' ad alta voce il nome dell'ultima persona con cui hai flirtato per messaggio.",
+"t": "Di' l'iniziale dell'ultima persona con cui hai flirtato per messaggio e lascia che il gruppo provi a indovinare.",
 "v": false
 },
 {
@@ -4992,8 +4992,8 @@ export default {
 "v": false
 },
 {
-"t": "Fissa le labbra di {altro} per 5 secondi, poi distogli lo sguardo come se niente fosse.",
-"v": false
+"t": "Guarda {altro} negli occhi per 10 secondi come nel finale di un film romantico, se è d'accordo.",
+"v": true
 },
 {
 "t": "Scegli tra un appuntamento con il tuo capo o con il tuo ex, poi recita i primi 30 secondi.",
@@ -5016,7 +5016,7 @@ export default {
 "v": false
 },
 {
-"t": "Preferiresti una cena romantica con {altro} o una gita al mare con il giocatore che preferisci? Scegli e motiva.",
+"t": "Descrivi la cena romantica che organizzeresti per {altro}, dal menù alla canzone di sottofondo.",
 "v": false
 },
 {
@@ -5032,7 +5032,7 @@ export default {
 "v": false
 },
 {
-"t": "Preferiresti rileggere tutte le chat con i tuoi ex o farle leggere a noi? Scegli e motiva in 20 secondi.",
+"t": "Recita il messaggio più sdolcinato che hai mandato in vita tua, senza dire a chi.",
 "v": false
 },
 {
@@ -5064,7 +5064,7 @@ export default {
 "v": false
 },
 {
-"t": "Preferiresti un ex che torna o una cotta che non ti nota? Scegli e spiega perché in 20 secondi.",
+"t": "Recita in 20 secondi la telefonata di un ex che vuole tornare, e poi la tua risposta.",
 "v": false
 },
 {
@@ -5085,7 +5085,7 @@ export default {
 },
 {
 "t": "Mettiti di fronte a un giocatore a tua scelta e fate il gioco dello specchio, in versione sensuale, per 30 secondi.",
-"v": false
+"v": true
 },
 {
 "t": "Balla un lento con {altro} per 30 secondi, se è d'accordo.",
@@ -5180,7 +5180,7 @@ export default {
 "v": true
 },
 {
-"t": "Appoggia la mano sul cuore di un giocatore a tua scelta e conta i battiti per 10 secondi, se è d'accordo.",
+"t": "Senti il polso di un giocatore a tua scelta e annuncia se è innamorato, se è d'accordo.",
 "v": true
 },
 {
@@ -6418,7 +6418,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai chiesto a un amico di chiamarmi per salvarmi da un appuntamento disastroso.",
+"t": "Non ho mai finto una telefonata per allontanarmi da qualcuno.",
 "v": false
 },
 {
@@ -6530,7 +6530,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai mangiato direttamente dalla pentola, in piedi davanti ai fornelli.",
+"t": "Non ho mai mangiato qualcosa caduto per terra quando nessuno guardava.",
 "v": false
 },
 {
@@ -6550,7 +6550,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai spinto una porta con scritto \"tirare\" davanti a un sacco di gente.",
+"t": "Non ho mai salutato con entusiasmo qualcuno che stava salutando un altro dietro di me.",
 "v": false
 },
 {
@@ -6642,7 +6642,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai fatto un acquisto online di notte pentendomene la mattina dopo.",
+"t": "Non ho mai detto di aver pagato una cosa molto meno di quanto l'avevo pagata.",
 "v": false
 },
 {
@@ -6654,7 +6654,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai diviso il conto al centesimo facendo la figura del tirchio.",
+"t": "Non ho mai fatto finta di cercare il portafoglio aspettando che pagasse qualcun altro.",
 "v": false
 },
 {
@@ -6898,7 +6898,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai lasciato i piatti nel lavandino per giorni sperando che li lavasse qualcun altro.",
+"t": "Non ho mai fatto male apposta una faccenda di casa per non doverla rifare.",
 "v": false
 },
 {
@@ -6922,7 +6922,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai inventato di essere fidanzato per respingere qualcuno.",
+"t": "Non ho mai dato un nome falso a qualcuno appena conosciuto.",
 "v": false
 },
 {
@@ -7046,7 +7046,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai rimandato indietro un piatto al ristorante solo per fare scena.",
+"t": "Non ho mai detto al cameriere che era tutto buonissimo dopo essermi lamentato fino a un attimo prima.",
 "v": false
 },
 {
@@ -7908,7 +7908,7 @@ export default {
 "v": false
 },
 {
-"t": "Non ho mai rinunciato a dichiararmi e me ne pento ancora oggi.",
+"t": "Non ho mai rinunciato a dichiararmi a qualcuno, pentendomene poi per anni.",
 "v": false
 },
 {
