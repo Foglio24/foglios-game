@@ -1,0 +1,41 @@
+/* Obbligo o verità: una carta grande di cartoncino al centro, i punti di tutti sotto. */
+#tavolo{grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px 12px 10px;overflow:auto}
+.giro{font-size:14px;font-weight:700;color:var(--soft);letter-spacing:.02em;text-align:center}
+.giro b{color:var(--ink)}
+/* la carta: fascia colorata in alto con il tipo, testo grande */
+.grande-carta{width:min(560px,100%);min-height:min(42dvh,320px);display:grid;grid-template-rows:auto 1fr auto;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#fffaf0,var(--paper) 60%,#f3e4c4);color:var(--brown);box-shadow:0 7px 0 var(--paper2),0 18px 34px #0006}
+.grande-carta:empty{display:none}
+.grande-carta header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;color:#fff;font:400 20px/1 var(--slab);letter-spacing:.06em;text-transform:uppercase;background:var(--line)}
+.grande-carta header small{font:700 12px/1 Rubik,system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:#0003;text-transform:uppercase}
+.grande-carta.verita header{background:#1b5ea8}.grande-carta.obbligo header{background:var(--red)}.grande-carta.nonhomai header{background:#1d7a4b}
+.grande-carta .testo{display:grid;place-items:center;padding:22px clamp(18px,5vw,36px);text-align:center;font:500 clamp(21px,3.6dvh,30px)/1.3 Rubik,system-ui,sans-serif;text-wrap:balance}
+.grande-carta .chi{padding:0 18px 16px;text-align:center;font-size:15px;color:var(--brownsoft)}
+.grande-carta.coperta{place-items:center;grid-template-rows:1fr;background:repeating-linear-gradient(45deg,#ffffff1c 0 2px,#0000 2px 10px),repeating-linear-gradient(-45deg,#ffffff1c 0 2px,#0000 2px 10px),var(--red);border:10px solid var(--paper);color:#fff}
+.grande-carta.coperta .testo{font:400 clamp(24px,4dvh,34px)/1.2 var(--slab);color:#fff;text-shadow:0 2px 0 #0004}
+.grande-carta.nuova{animation:gira .45s both cubic-bezier(.2,.8,.3,1)}
+@keyframes gira{from{transform:perspective(900px) rotateY(80deg) scale(.9);opacity:.2}}
+/* esito su un cartellino */
+.risposta{margin-top:10px;font-style:italic;color:var(--brown);background:#fff8;border-radius:10px;padding:8px 12px}
+/* punti di tutti */
+.punti{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px}
+.punti li{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:99px;background:var(--well);font-size:14px;white-space:nowrap}
+.punti li b{font-weight:500;max-width:7em;overflow:hidden;text-overflow:ellipsis}
+.punti li span{color:var(--soft);font-variant-numeric:tabular-nums}
+.punti li.turno{background:var(--gold);color:var(--goldink)}.punti li.turno span{color:inherit}
+.punti li.fatto{box-shadow:0 0 0 2px #59d38c}
+.punti li.assente{opacity:.45}
+/* non ho mai dal telefono che gira: un tasto per ogni nome */
+.nomi{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.nomi button{flex:0 1 auto;min-height:46px;border-radius:99px;background:var(--well);font-weight:500}
+.nomi button[aria-pressed=true]{background:var(--gold);color:var(--goldink);font-weight:700}
+#azioni textarea{width:100%;min-height:56px;border-radius:12px;border:0;padding:10px 14px;background:var(--paper);color:var(--brown);font:16px/1.4 Rubik,system-ui,sans-serif;resize:vertical}
+/* fine partita: due classifiche affiancate */
+.podi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;width:min(760px,100%)}
+.podio{background:var(--paper);color:var(--brown);border-radius:16px;padding:16px 22px;display:grid;gap:8px;box-shadow:0 5px 0 var(--paper2)}
+.podio h2{color:var(--redink);text-align:center}
+.podio ol{margin:0;padding-left:26px;display:grid;gap:4px}
+.podio li::marker{font-family:var(--slab);color:var(--red)}
+.podio li:first-child{font-weight:700;font-size:1.1em}
+.podio span{float:right;font-variant-numeric:tabular-nums;margin-left:16px}
+@media(max-height:480px) and (orientation:landscape){.grande-carta{min-height:0}.grande-carta .testo{padding:12px 18px;font-size:19px}#tavolo{gap:8px;padding-top:8px}#tempo{margin-bottom:6px}#comandi{padding-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.grande-carta.nuova{animation:none}}

@@ -1,6 +1,6 @@
 // Tutto ciò che i tavoli hanno in comune: collegamento, sala d'attesa, impostazioni, menu, inviti.
 // Ogni gioco porta il suo motore (M) e disegna da sé solo la partita vera e propria.
-import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica } from './rete.js?v=3';
+import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica } from './rete.js?v=4';
 import { avviso, partitaChiusa } from './ui.js?v=3';
 import { tastoSchermo } from './schermo.js?v=2';
 
@@ -53,11 +53,16 @@ const dialoghi = (regole, termina) => `
 
 // cfg: gioco, lettera, titolo, M (motore), chiave (memoria del tavolo), ultimo, minimo (giocatori per iniziare),
 // schema (impostazioni: {k, t, scelte: [[valore, testo]]} oppure {k, t, si: true} per una casella), riassunto(imp) → righe, regole (html), disegna(v, prima)
+// cfg.telefono: il gioco si può fare anche con un telefono solo che passa di mano (indirizzo #telefono):
+// niente rete né codice, i nomi si scrivono nella sala e la pagina agisce per chi ha il turno (giocatore '*').
+// cfg.testi: { nuova, termina } per le domande di conferma del menu.
 export function avviaTavolo(cfg) {
-  const { gioco, lettera, M, chiave, ultimo, minimo, schema, riassunto, regole, disegna } = cfg, IO = 'locale';
-  const via = new RegExp(`^#(tavolo|gioca)-(${lettera}[A-Z]{6})(-nuovo)?$`).exec(location.hash);
+  const { gioco, lettera, M, chiave, ultimo, minimo, schema, riassunto, regole, disegna } = cfg;
+  const telefono = !!cfg.telefono && location.hash === '#telefono', IO = telefono ? '*' : 'locale';
+  const via = telefono ? [, 'tavolo', 'TELEFONO', ''] : new RegExp(`^#(tavolo|gioca)-(${lettera}[A-Z]{6})(-nuovo)?$`).exec(location.hash);
   if (!via) { location.replace('../'); return {} }
   const [, ruolo, codice, nuovo] = via, banco = ruolo === 'tavolo';
+  document.body.classList.toggle('telefono', telefono);
   // «nuovo» vale una volta sola: ricaricando, il tavolo si riprende
   if (nuovo) history.replaceState(null, '', '#tavolo-' + codice);
   addEventListener('hashchange', () => location.reload());
@@ -65,11 +70,21 @@ export function avviaTavolo(cfg) {
   let nome = pulisci(leggi('fg-nome') || ''), T = null, rete = null, v = null, fine = 0, durata = 1, visto = '';
   let siedo = leggi('fg-siedo-' + codice) !== '0';
   // comando(f): solo chi ha creato il tavolo cambia il tavolo direttamente, per esempio per ricominciare
-  const ctx = { banco, codice, fai, invita, comando: f => { if (banco && T && f(T)) cambiato() }, get v() { return v }, set tocca(x) { $('tempo').classList.toggle('io', !!x) } };
+  const ctx = { banco, codice, telefono, fai, invita, comando: f => { if (banco && T && f(T)) cambiato() }, get v() { return v }, set tocca(x) { $('tempo').classList.toggle('io', !!x) } };
 
   document.body.insertAdjacentHTML('beforeend', dialoghi(regole, !!M.termina));
   $('sala').innerHTML = SALA;
   $('cod').textContent = $('cod2').textContent = $('codSala').textContent = codice;
+  if (telefono) {
+    $('bInvita').hidden = $('bNome').hidden = $('bSiedo').hidden = true;
+    document.querySelector('.invito').innerHTML = `<h2>Chi gioca?</h2><p>Scrivete i nomi di tutti: il telefono passerà di mano in mano.</p>
+      <form id="fGente" class="aggiungi"><input type="text" id="nuovoNome" maxlength="20" placeholder="Nome" aria-label="Nome di chi gioca" autocomplete="off"><button class="main">Aggiungi</button></form>`;
+    $('fGente').onsubmit = e => {
+      e.preventDefault(); const x = pulisci($('nuovoNome').value); if (!x || !T) return;
+      M.siede(T, 'g' + Date.now().toString(36), x); $('nuovoNome').value = ''; cambiato(); $('nuovoNome').focus();
+    };
+    $('gente').onclick = e => { const b = e.target.closest('[data-togli]'); if (b && T && M.togli(T, b.dataset.togli)) cambiato() };
+  }
 
   /* ---------- collegamento ---------- */
   function suStato(k, testo) {
@@ -77,6 +92,13 @@ export function avviaTavolo(cfg) {
     $('live').title = $('live').textContent; $('conn').hidden = !testo; if ($('conn').textContent !== testo) $('conn').textContent = testo;
   }
   function cambiato() { scrivi(chiave + codice, JSON.stringify(T)); rete.diffondi(); mostra(M.vista(T, IO, Date.now())) }
+  function iniziaTelefono() {
+    let salvato = null; try { salvato = JSON.parse(leggi(chiave + codice)) } catch { /* illeggibile: si riparte */ }
+    T = salvato?.v === 2 && salvato.telefono ? M.riprendi(salvato, Date.now()) : M.creaTavolo(impSalvate(), { telefono: true });
+    rete = { diffondi() {} };
+    suStato('on', ''); $('live').textContent = $('live').title = 'Un telefono solo';
+    cambiato(); battito(250, () => { if (M.passo(T, Date.now())) cambiato() });
+  }
   function fai(d) { if (banco) { if (M.azione(T, IO, d, Date.now())) cambiato() } else rete.invia({ ...d, t: 'az' }) }
   const impSalvate = () => { try { return JSON.parse(leggi('fg-imp-' + gioco)) || {} } catch { return {} } };
   function iniziaBanco() {
@@ -100,7 +122,8 @@ export function avviaTavolo(cfg) {
     });
   }
   function inizia() {
-    if (banco) iniziaBanco();
+    if (telefono) iniziaTelefono();
+    else if (banco) iniziaBanco();
     else rete = entraTavolo({ gioco, codice, nome: () => nome, suStato, suAvviso: avviso, suMessaggio: d => d.v && mostra(d.v) });
   }
 
@@ -117,8 +140,8 @@ export function avviaTavolo(cfg) {
     if (sala) { ctx.tocca = false; document.title = cfg.titolo; disegnaSala() } else disegna(v, prima);
   }
   function disegnaSala() {
-    const nomi = v.posti.map((p, i) => `<li><i class="ini" aria-hidden="true">${iniziale(p.nome)}</i>${esc(p.nome)}${i === v.io ? ' <em>(tu)</em>' : ''}</li>`).join('');
-    $('gente').innerHTML = nomi || '<li class="vuoto">Ancora nessuno: mostra il QR agli amici.</li>';
+    const nomi = v.posti.map((p, i) => `<li><i class="ini" aria-hidden="true">${iniziale(p.nome)}</i>${esc(p.nome)}${i === v.io ? ' <em>(tu)</em>' : ''}${telefono ? `<button class="togli" data-togli="${esc(p.pid)}" aria-label="Togli ${esc(p.nome)}">✕</button>` : ''}</li>`).join('');
+    $('gente').innerHTML = nomi || `<li class="vuoto">${telefono ? 'Ancora nessuno: scrivete i nomi qui sopra.' : 'Ancora nessuno: mostra il QR agli amici.'}</li>`;
     $('nGente').textContent = `(${v.posti.length}${v.coda ? ` + ${v.coda} in coda` : ''})`;
     $('riass').innerHTML = riassunto(v.imp).map(r => `<li>${r}</li>`).join('');
     $('bImp').hidden = !banco;
@@ -154,15 +177,16 @@ export function avviaTavolo(cfg) {
 
   /* ---------- inviti e menu ---------- */
   const link = location.href.split('#')[0] + '#gioca-' + codice;
+  if (telefono) for (const id of ['qr', 'qrSala']) $(id)?.remove();
   function invita() { if (!$('dInvita').open) $('dInvita').showModal() }
   $('bInvita').onclick = invita;
   tastoSchermo($('bSchermo'));
-  for (const id of ['qr', 'qrSala']) try { new QRCode($(id), { text: link, width: 440, height: 440, colorDark: '#2b1d14', colorLight: '#ffffff' }) } catch { $(id).hidden = true }
+  for (const id of ['qr', 'qrSala']) if ($(id)) try { new QRCode($(id), { text: link, width: 440, height: 440, colorDark: '#2b1d14', colorLight: '#ffffff' }) } catch { $(id).hidden = true }
   const copia = async b => {
     try { await navigator.clipboard.writeText(link); b.textContent = 'Link copiato' } catch { prompt('Copia il link:', link) }
     setTimeout(() => { b.textContent = 'Copia il link' }, 2500);
   };
-  $('copia').onclick = () => copia($('copia')); $('copiaSala').onclick = () => copia($('copiaSala'));
+  $('copia').onclick = () => copia($('copia')); if ($('copiaSala')) $('copiaSala').onclick = () => copia($('copiaSala'));
   $('bMenu').onclick = () => {
     $('soloBanco').hidden = !banco;
     if (v) { $('riassMenu').innerHTML = riassunto(v.imp).map(r => `<li>${r}</li>`).join(''); $('notaImp').textContent = v.fase === 'sala' ? (banco ? 'Le cambi dalla sala d\'attesa.' : '') : 'Le impostazioni si cambiano solo prima di iniziare.' }
@@ -170,8 +194,8 @@ export function avviaTavolo(cfg) {
     $('dMenu').showModal();
   };
   $('bSiedo').onclick = () => { siedo = !siedo; scrivi('fg-siedo-' + codice, siedo ? '1' : '0'); if (T && rete) { siedo ? M.siede(T, IO, nome) : M.esce(T, IO, Date.now()); cambiato() } $('dMenu').close() };
-  $('bNuova').onclick = () => { if (T && confirm('Tornare alla sala d\'attesa? La partita riparte da capo, con le fiches iniziali per tutti.') && M.ricomincia(T)) { cambiato(); $('dMenu').close() } };
-  if (M.termina) $('bTermina').onclick = () => { if (T && confirm('Terminare la partita adesso? Vince chi ha più fiches.') && M.termina(T)) { cambiato(); $('dMenu').close() } };
+  $('bNuova').onclick = () => { if (T && confirm(cfg.testi?.nuova || 'Tornare alla sala d\'attesa? La partita riparte da capo, con le fiches iniziali per tutti.') && M.ricomincia(T)) { cambiato(); $('dMenu').close() } };
+  if (M.termina) $('bTermina').onclick = () => { if (T && confirm(cfg.testi?.termina || 'Terminare la partita adesso? Vince chi ha più fiches.') && M.termina(T)) { cambiato(); $('dMenu').close() } };
   for (const b of document.querySelectorAll('[data-chiudi]')) b.onclick = () => b.closest('dialog').close();
   const chiediNome = () => { $('nome').value = leggi('fg-nome') ? nome : ''; $('dNome').showModal() };
   $('bNome').onclick = () => { $('dMenu').close(); chiediNome() };
@@ -181,13 +205,13 @@ export function avviaTavolo(cfg) {
     nome = pulisci($('nome').value); scrivi('fg-nome', nome);
     if (!rete) inizia(); else if (!banco) rete.entra(); else if (siedo) { M.siede(T, IO, nome); cambiato() }
   };
-  if (banco) {
+  if (banco && !telefono) {
     // chiudere questa pagina ferma il tavolo per tutti
     let ok = false;
     const altri = () => v && v.posti.some((p, i) => i !== v.io);
     addEventListener('beforeunload', e => { if (!ok && altri()) { e.preventDefault(); e.returnValue = '' } });
     $('esci').onclick = e => { if (altri() && !confirm('Se esci il tavolo si ferma per tutti. Potrai riprenderlo dalla home entro 5 minuti. Uscire?')) e.preventDefault(); else ok = true };
   }
-  leggi('fg-nome') ? inizia() : chiediNome();
+  telefono || leggi('fg-nome') ? inizia() : chiediNome();
   return ctx;
 }

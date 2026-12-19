@@ -18,7 +18,7 @@ const P256 = { name: 'ECDH', namedCurve: 'P-256' };
 
 // La prima lettera dice il gioco: così la home sa dove portare chi ha solo il codice.
 // La tombola ha codici di 6 lettere, gli altri giochi di 7.
-export const LETTERE = { B: 'blackjack', P: 'poker' };
+export const LETTERE = { B: 'blackjack', P: 'poker', V: 'verita' };
 export function nuovoCodice(lettera) {
   let c = lettera || '';
   while (c.length < (lettera ? 7 : 6)) { const x = crypto.getRandomValues(new Uint8Array(1))[0]; if (x < 240) c += ABC[x % 24] }

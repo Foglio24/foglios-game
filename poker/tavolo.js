@@ -1,4 +1,4 @@
-import { avviaTavolo, creaCarte, gettone, $, esc, n, iniziale } from '../comune/sala.js?v=5';
+import { avviaTavolo, creaCarte, gettone, $, esc, n, iniziale } from '../comune/sala.js?v=6';
 import * as M from './motore.js?v=3';
 
 const schema = [

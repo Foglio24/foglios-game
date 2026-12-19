@@ -40,7 +40,9 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
 .gioco p{font-size:15px;line-height:1.4;max-width:36em}
 .gioco button{background:#fff;color:var(--inchiostro);font-weight:700;min-height:52px;white-space:nowrap}
 .gioco button:hover{background:var(--giallo)}
-.tombola{background-color:#0f4438}.bj{background-color:#1b4a8a}.poker{background-color:#7c2036}
+.tombola{background-color:#0f4438}.bj{background-color:#1b4a8a}.poker{background-color:#7c2036}.verita{background-color:#4a2a78}
+.verita .fig{--c:48px}.verita .carta b{font-size:1.5em;top:14%}.verita .carta:first-child{transform:rotate(-10deg)}.verita .carta:nth-child(2){transform:rotate(4deg) translateY(-4px);margin-left:-14px}.verita .carta:last-child{transform:rotate(14deg) translateY(4px);margin-left:-14px}
+.due{display:grid;gap:8px}.gioco .due .leggero{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #fff9;min-height:44px;font-weight:500}
 .fig{display:flex;justify-content:center;align-items:center;height:100px;--c:56px}
 .fig .carta+.carta{margin-left:-24px}
 .bj .carta:first-child{transform:rotate(-9deg)}.bj .carta:last-child{transform:rotate(8deg) translateY(4px)}
@@ -91,6 +93,11 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
           <div><h3>Texas Hold'em</h3><p>Due carte a testa e cinque in tavola, tra amici. Il banco dà le carte e conta i piatti.</p><p class="etich"><span>Da 2 a 8 giocatori</span><span>Fiches finte</span></p></div>
           <button id="creaPk">Crea tavolo</button>
         </li>
+        <li class="gioco verita">
+          <div class="fig" aria-hidden="true"><div class="carta"><b>?</b></div><div class="carta r"><b>!</b></div><div class="carta"><b>✗</b></div></div>
+          <div><h3>Obbligo, verità o non ho mai</h3><p>A turno: verità o obbligo, oppure «non ho mai» per tutti. Chi passa beve; alla fine la classifica dei più coraggiosi.</p><p class="etich"><span>Soft, festa o hot</span><span>Anche con un telefono solo</span></p></div>
+          <div class="due"><button id="creaVr">Crea tavolo</button><button id="telVr" class="leggero">Un telefono solo</button></div>
+        </li>
       </ul>
       <div class="riprendi" id="riprendi"></div>
     </section>
@@ -103,7 +110,7 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
   <p class="nota">Chi crea la partita tiene la pagina aperta fino alla fine: è il suo dispositivo a collegare gli altri. Una partita rimasta vuota per 5 minuti si cancella da sola. Le fiches sono finte e non valgono denaro.</p>
 </main>
 <script type="module">
-import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=2';
+import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=4';
 const $ = id => document.getElementById(id);
 // La tombola ha la sua pagina e il suo codice: da qui si apre soltanto, senza toccarla.
 const TOMBOLA = 'https://foglio24.github.io/tombola-capodanno/', KT = 'tombola-capodanno-v1';
@@ -128,15 +135,17 @@ $('entra').onsubmit = e => {
   if (!salvaNome()) return errore('Scrivi il tuo nome.', 'nome');
   if (c.length === 6) { location.href = TOMBOLA + '#gioca-' + c; return }
   if (c.length === 7 && LETTERE[c[0]]) { location.href = LETTERE[c[0]] + '/#gioca-' + c; return }
-  errore(c ? 'Questo codice non corrisponde a nessun gioco. La tombola ha 6 lettere; blackjack e poker 7, e cominciano con B o con P.' : 'Scrivi il codice della partita.', 'codice');
+  errore(c ? 'Questo codice non corrisponde a nessun gioco. La tombola ha 6 lettere; blackjack, poker e obbligo o verità 7, e cominciano con B, P o V.' : 'Scrivi il codice della partita.', 'codice');
 };
 $('creaTombola').onclick = () => { salvaNome(); location.href = TOMBOLA + '#host-' + nuovoCodice('') };
 $('creaBj').onclick = () => { salvaNome(); location.href = 'blackjack/#tavolo-' + nuovoCodice('B') + '-nuovo' };
 $('creaPk').onclick = () => { salvaNome(); location.href = 'poker/#tavolo-' + nuovoCodice('P') + '-nuovo' };
+$('creaVr').onclick = () => { salvaNome(); location.href = 'verita/#tavolo-' + nuovoCodice('V') + '-nuovo' };
+$('telVr').onclick = () => { location.href = 'verita/#telefono' };
 // le partite vuote da più di 5 minuti si cancellano; la tombola fa lo stesso con le sue
 pulisciVecchie();
 let ultimaT = leggi(KT + '-host'); try { if (ultimaT && !(Date.now() - (JSON.parse(leggi(KT + '-vivo-' + ultimaT)) || 0) < 5 * 60000)) ultimaT = '' } catch { ultimaT = '' }
-for (const [c, testo, via] of [[leggi('fg-ultimo-bj') || leggi('fg-ultimo'), 'Riprendi il blackjack', c => 'blackjack/#tavolo-' + c], [leggi('fg-ultimo-pk'), 'Riprendi il poker', c => 'poker/#tavolo-' + c], [ultimaT, 'Riprendi la tombola', c => TOMBOLA + '#host-' + c]]) {
+for (const [c, testo, via] of [[leggi('fg-ultimo-bj') || leggi('fg-ultimo'), 'Riprendi il blackjack', c => 'blackjack/#tavolo-' + c], [leggi('fg-ultimo-pk'), 'Riprendi il poker', c => 'poker/#tavolo-' + c], [leggi('fg-ultimo-vr'), 'Riprendi obbligo o verità', c => 'verita/#tavolo-' + c], [ultimaT, 'Riprendi la tombola', c => TOMBOLA + '#host-' + c]]) {
   if (!/^[A-Z]{6,7}$/.test(c || '') || c.length === 7 && scaduta(c)) continue;
   const b = document.createElement('button'); b.textContent = `${testo} ${c}`; b.onclick = () => { salvaNome(); location.href = via(c) }; $('riprendi').append(b);
 }

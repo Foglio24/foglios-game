@@ -4,6 +4,7 @@
  --paper:#fbf1dc;--paper2:#ecdcb6;--wood:#f3dfb4;--woodedge:#b58a47;--red:#cf2430;--redink:#a81722;--gold:#f7b92f;--goldink:#352200;--ink:#fdf6e6;--brown:#4a3424;--brownsoft:#7a604a;
  --slab:"Alfa Slab One",Georgia,serif}
 body.poker{--bg:#5c1727;--deep:#43101c;--well:#310a14;--line:#7b2b3c;--soft:#ecc3cc}
+body.verita{--bg:#3b2266;--deep:#2a1748;--well:#1e1034;--line:#55358a;--soft:#d6c6f0}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;
@@ -61,6 +62,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var
 .gente{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .gente li{display:flex;align-items:center;gap:8px;background:var(--well);border-radius:99px;padding:5px 14px 5px 6px;font-weight:500;animation:entra .35s cubic-bezier(.2,1.3,.4,1) both}
 .gente li em{font-style:normal;color:var(--soft);font-size:13px}
+.gente .togli{min-height:28px;width:28px;padding:0;margin:0 -8px 0 2px;border-radius:50%;background:#ffffff1c;font-size:13px}
+.aggiungi{display:flex;gap:8px;width:100%}.aggiungi input{flex:1}.aggiungi button{min-height:48px;font-size:17px;box-shadow:0 4px 0 #7d0f18}
 .gente .vuoto{background:none;padding:0;color:var(--soft);font-weight:400;animation:none}
 @keyframes entra{from{transform:scale(.6);opacity:0}}
 .riass{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
