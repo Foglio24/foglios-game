@@ -5,7 +5,7 @@ import * as M from '../blackjack/motore.js';
 // carte nell'ordine in cui escono: giocatore, banco, giocatore, banco, poi le pescate
 function mano(uscite, mosse = [], puntata = 100) {
   const T = M.creaTavolo(); let t = 1000;
-  M.siede(T, 'a', 'Anna');
+  M.siede(T, 'a', 'Anna'); assert.ok(M.inizia(T));
   T.mazzo = [...M.nuovoMazzo().slice(0, 200), ...uscite.split(' ').reverse()];
   assert.ok(M.azione(T, 'a', { a: 'punta', n: puntata }, t)); M.passo(T, t);
   for (const a of mosse) assert.ok(M.azione(T, 'a', typeof a === 'string' ? { a, k: T.giro } : a, t), `rifiutata: ${JSON.stringify(a)} in ${T.fase}`);
@@ -42,7 +42,7 @@ test('pagamenti', () => {
 });
 
 test('azioni non valide rifiutate', () => {
-  const T = M.creaTavolo(); M.siede(T, 'a', 'Anna'); M.siede(T, 'b', 'Bea');
+  const T = M.creaTavolo(); M.siede(T, 'a', 'Anna'); M.siede(T, 'b', 'Bea'); M.inizia(T);
   for (const n of [5, 15, -10, 1010, 2000, NaN, '1e9', null, undefined, 10.5]) if (n !== null) assert.equal(M.azione(T, 'a', { a: 'punta', n }, 0), false, String(n));
   assert.equal(M.azione(T, 'a', { a: 'ricarica' }, 0), false);
   assert.equal(M.azione(T, 'x', { a: 'punta', n: 10 }, 0), false);
@@ -58,7 +58,7 @@ test('mille tavoli a caso: fiches giuste, nessun blocco, nessun segreto fuori', 
   const r = n => Math.floor(Math.random() * n), pids = 'abcdefghi'.split('');
   for (let g = 0; g < 1000; g++) {
     const T = M.creaTavolo(); let t = 1, fermo = 0;
-    pids.slice(0, 1 + r(9)).forEach(p => M.siede(T, p, p));
+    pids.slice(0, 1 + r(9)).forEach(p => M.siede(T, p, p)); M.inizia(T);
     for (let i = 0; i < 400; i++) {
       t += r(3) ? 300 : 5000;
       const p = pids[r(9)];

@@ -1,8 +1,37 @@
 // Regole e banco del Texas Hold'em senza limite. Come il blackjack: niente pagina, rete o orologio,
 // l'ora arriva da fuori (t). Il tavolo T vive solo sul dispositivo di chi l'ha creato; agli altri va
 // vista(T, pid, t), che contiene le carte coperte del solo giocatore a cui è destinata.
-export const INIZIO = 1000, PICCOLO = 10, GRANDE = 20, POSTI = 8;
-export const TEMPI = { gioca: 30000, assente: 3000, attesa: 5000, strada: 1300, esito: 7000 };
+export const POSTI = 8;
+export const TEMPI = { assente: 3000, attesa: 5000, strada: 1300, esito: 7000 };
+// Impostazioni: chi crea il tavolo le sceglie nella sala d'attesa. Ogni voce ha solo i valori elencati.
+export const SCELTE = {
+  fiches: [500, 1000, 2000, 5000],
+  bui: ['5-10', '10-20', '25-50', '50-100'],
+  durata: [0, 30, 45, 60, 90, 120], // minuti; 0 = bui fissi
+  ricarica: ['sempre', 'inizio', 'mai'],
+  tempo: [15, 30, 60],
+  aiuto: [true, false]
+};
+export const IMP = { fiches: 1000, bui: '10-20', durata: 60, ricarica: 'inizio', tempo: 30, aiuto: true };
+export const pulisciImp = (x = {}) => Object.fromEntries(Object.entries(IMP).map(([k, d]) => [k, SCELTE[k].includes(x[k]) ? x[k] : d]));
+
+/* ---------- bui che salgono ---------- */
+// I bui salgono 10 volte nella durata scelta: all'ultimo livello il grande buio vale circa metà delle
+// fiches di partenza, così la partita tende a chiudersi intorno al tempo scelto. Poi continuano a salire.
+export const LIVELLI = 10;
+const BELLI = []; for (let e = 1; e < 8; e++) for (const m of [1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8]) BELLI.push(Math.round(m * 10 ** e)); // tutti pari: il piccolo è la metà
+export const durataLivello = imp => imp.durata * 60000 / LIVELLI;
+export function grandeBuio(imp, livello) {
+  const g0 = +imp.bui.split('-')[1], g = Math.max(1.25, (imp.fiches / 2 / g0) ** (1 / LIVELLI));
+  let b = g0;
+  for (let i = 1; i <= livello; i++) b = BELLI.find(x => x >= g0 * g ** i && x > b) || b * 2;
+  return b;
+}
+const giocando = T => T.fase !== 'sala' && T.fase !== 'fine';
+const livelloA = (T, t) => T.imp.durata && giocando(T) ? Math.floor(Math.max(0, t - T.inizio) / durataLivello(T.imp)) : 0;
+// si può riprendere fiches? 'inizio' vale per la prima metà della partita (mezz'ora se i bui sono fissi)
+const puoRicaricare = (T, t) => T.imp.ricarica === 'sempre' || T.imp.ricarica === 'inizio' && t - T.inizio < (T.imp.durata || 60) * 30000;
+const tempo = T => T.imp.tempo * 1000;
 const VALORI = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SEMI = ['s', 'h', 'd', 'c'];
 export const NOMI = ['Carta alta', 'Coppia', 'Doppia coppia', 'Tris', 'Scala', 'Colore', 'Full', 'Poker', 'Scala colore', 'Scala reale'];
 
@@ -52,8 +81,8 @@ export function migliore(cs) {
 export const nome = r => r[0] === 8 && r[1] === 14 ? NOMI[9] : NOMI[r[0]];
 
 /* ---------- posti ---------- */
-export const creaTavolo = () => ({ v: 1, fase: 'attesa', scade: 0, giro: 0, mano: 0, mazzo: [], tavola: [], posti: [], coda: [], conti: {},
-  bottone: -1, sb: -1, bb: -1, turno: -1, alto: 0, rilancio: GRANDE, nRil: 0, strada: 0, corsa: false, esito: null });
+export const creaTavolo = (imp) => ({ v: 2, imp: pulisciImp(imp), fase: 'sala', inizio: 0, livello: 0, piccolo: 0, grande: 0, vincitore: null, scade: 0, giro: 0, mano: 0, mazzo: [], tavola: [], posti: [], coda: [], conti: {},
+  bottone: -1, sb: -1, bb: -1, turno: -1, alto: 0, rilancio: 20, nRil: 0, strada: 0, corsa: false, esito: null });
 const conto = (T, pid) => T.conti[pid];
 const indice = (T, pid) => T.posti.findIndex(p => p.pid === pid);
 const nuovoPosto = pid => ({ pid, via: false, stato: 'fuori', carte: [], puntata: 0, inv: 0, agito: false, vistoRil: -1, mostra: false, detto: '' });
@@ -61,7 +90,7 @@ const inMano = p => p.stato === 'attivo' || p.stato === 'allin';
 const riempi = T => { while (T.coda.length && T.posti.length < POSTI) T.posti.push(nuovoPosto(T.coda.shift())) };
 
 export function siede(T, pid, nome) {
-  const c = T.conti[pid] ||= { nome, fiches: INIZIO, ricariche: 0 };
+  const c = T.conti[pid] ||= { nome, fiches: T.imp.fiches, ricariche: 0, zero: 0 };
   c.nome = nome;
   const i = indice(T, pid);
   if (i >= 0) { T.posti[i].via = false; return }
@@ -71,7 +100,7 @@ export function siede(T, pid, nome) {
 export function esce(T, pid, t) {
   T.coda = T.coda.filter(x => x !== pid);
   const i = indice(T, pid); if (i < 0) return;
-  if (T.fase === 'attesa') { T.posti.splice(i, 1); sistemaIndici(T, i); riempi(T); return }
+  if (T.fase === 'attesa' || T.fase === 'sala' || T.fase === 'fine') { T.posti.splice(i, 1); sistemaIndici(T, i); riempi(T); return }
   T.posti[i].via = true; // se è in mano, lascia quando tocca a lui; il posto si libera alla mano dopo
   if (T.fase === 'gioco' && T.turno === i) T.scade = Math.min(T.scade, t + TEMPI.assente);
 }
@@ -98,13 +127,15 @@ function nuovaMano(T, t) {
   T.giro++; T.esito = null; T.tavola = []; T.corsa = false; T.turno = -1; T.sb = T.bb = -1;
   if (T.posti.filter(p => p.stato === 'attivo').length < 2) { for (const p of T.posti) p.stato = 'fuori'; T.fase = 'attesa'; T.scade = 0; T.bottone = indice(T, prossimo); return }
   T.mano++; T.fase = 'gioco'; T.mazzo = nuovoMazzo(); T.strada = 0;
+  // i bui nuovi valgono dalla mano che comincia
+  T.livello = livelloA(T, t); T.grande = grandeBuio(T.imp, T.livello); T.piccolo = T.grande / 2;
   const attivo = p => p.stato === 'attivo';
   T.bottone = prossimo ? indice(T, prossimo) : T.posti.findIndex(attivo);
   const due = T.posti.filter(attivo).length === 2;
   // a due il bottone mette il piccolo buio e parla per primo prima del flop
   T.sb = due ? T.bottone : dopo(T, T.bottone, attivo); T.bb = dopo(T, T.sb, attivo);
-  metti(T, T.posti[T.sb], PICCOLO); metti(T, T.posti[T.bb], GRANDE);
-  T.alto = GRANDE; T.rilancio = GRANDE; T.nRil++;
+  metti(T, T.posti[T.sb], T.piccolo); metti(T, T.posti[T.bb], T.grande);
+  T.alto = T.grande; T.rilancio = T.grande; T.nRil++;
   for (let k = 0; k < 2; k++) for (let j = 0, i = T.sb; j < T.posti.length; j++, i = (i + 1) % T.posti.length) if (inMano(T.posti[i])) T.posti[i].carte.push(T.mazzo.pop());
   avanza(T, t, T.bb);
 }
@@ -116,12 +147,12 @@ function avanza(T, t, da) {
   const i = dopo(T, da, p => deveParlare(T, p));
   // nessuno deve più parlare, oppure è rimasto uno solo con fiches e ha già pareggiato
   if (i < 0 || altri.length === 1 && altri[0].puntata >= T.alto) return fineGiro(T, t);
-  T.turno = i; T.scade = t + (T.posti[i].via ? TEMPI.assente : TEMPI.gioca);
+  T.turno = i; T.scade = t + (T.posti[i].via ? TEMPI.assente : tempo(T));
 }
 function fineGiro(T, t) {
   T.turno = -1;
   for (const p of T.posti) { p.puntata = 0; p.agito = false; if (p.stato === 'attivo') p.detto = '' }
-  T.alto = 0; T.rilancio = GRANDE; T.nRil++;
+  T.alto = 0; T.rilancio = T.grande; T.nRil++;
   if (T.strada === 3) return chiudi(T, t);
   // se al massimo uno può ancora puntare le carte si scoprono e la tavola esce da sola
   if (T.posti.filter(p => p.stato === 'attivo').length < 2) { T.corsa = true; for (const p of T.posti) if (inMano(p)) p.mostra = true; T.scade = t + TEMPI.strada; return }
@@ -154,17 +185,18 @@ function chiudi(T, t) {
     if (ultimo && ultimo.vince.join() === top.join()) ultimo.tot += tot; else piatti.push({ tot, vince: top, mano: senzaShow ? '' : nome(forza[top[0]]) });
   }
   T.esito = { piatti, vinto, forza: Object.fromEntries(Object.entries(forza).map(([i, r]) => [i, nome(r)])) };
+  for (const p of T.posti) { const c = conto(T, p.pid); if (p.inv && !c.fiches) c.zero = T.mano } // per la classifica
   T.fase = 'esito'; T.scade = t + TEMPI.esito; T.giro++;
 }
 
 /* ---------- azioni ---------- */
 const puoRilanciare = (T, p) => p.vistoRil !== T.nRil && conto(T, p.pid).fiches + p.puntata > T.alto && T.posti.some(x => x !== p && x.stato === 'attivo');
-const minimo = T => T.alto ? T.alto + T.rilancio : GRANDE;
+const minimo = T => T.alto ? T.alto + T.rilancio : T.grande;
 
 // Ogni azione torna true solo se il banco l'ha accettata.
 export function azione(T, pid, d, t) {
   const i = indice(T, pid), p = T.posti[i], c = conto(T, pid); if (!p || !c) return false;
-  if (d.a === 'ricarica') { if (c.fiches > 0 || T.fase === 'gioco' && inMano(p)) return false; c.fiches += INIZIO; c.ricariche++; return true }
+  if (d.a === 'ricarica') { if (c.fiches > 0 || T.fase === 'sala' || T.fase === 'fine' || T.fase === 'gioco' && inMano(p) || !puoRicaricare(T, t)) return false; c.fiches += T.imp.fiches; c.ricariche++; c.zero = 0; return true }
   // k è il numero del giro: un doppio tocco non vale per la mossa dopo
   if (T.fase !== 'gioco' || T.corsa || T.turno !== i || d.k !== T.giro || p.stato !== 'attivo') return false;
   if (d.a === 'lascia') { p.stato = 'passa'; p.detto = 'Lascia' }
@@ -174,7 +206,7 @@ export function azione(T, pid, d, t) {
     const n = Number(d.n), max = p.puntata + c.fiches;
     if (!Number.isInteger(n) || !puoRilanciare(T, p) || n > max || n <= T.alto || n < minimo(T) && n !== max) return false;
     const prima = T.alto;
-    if (n - prima >= T.rilancio || !prima && n >= GRANDE) { T.rilancio = n - prima; T.nRil++ } // un all-in più corto non riapre il giro
+    if (n - prima >= T.rilancio || !prima && n >= T.grande) { T.rilancio = n - prima; T.nRil++ } // un all-in più corto non riapre il giro
     T.alto = n; metti(T, p, n - p.puntata);
     p.detto = p.stato === 'allin' ? 'All-in' : prima ? `Rilancia a ${n}` : `Punta ${n}`;
   } else return false;
@@ -185,6 +217,12 @@ export function azione(T, pid, d, t) {
 // Fa scorrere il gioco. Va chiamata spesso; torna true quando qualcosa è cambiato.
 export function passo(T, t) {
   const scaduto = t >= T.scade;
+  if (T.fase === 'sala' || T.fase === 'fine') return false;
+  // torneo: senza ricariche, quando resta uno solo con delle fiches la partita è finita
+  if ((T.fase === 'attesa' || T.fase === 'esito' && scaduto) && T.mano && !puoRicaricare(T, t)) {
+    const vivi = Object.entries(T.conti).filter(([, c]) => c.fiches > 0);
+    if (vivi.length <= 1) { T.fase = 'fine'; T.vincitore = vivi[0]?.[0] || null; T.scade = 0; T.turno = -1; T.giro++; for (const p of T.posti) p.stato = 'fuori'; return true }
+  }
   if (T.fase === 'attesa') {
     if (pronti(T).length < 2) { if (!T.scade) return false; T.scade = 0; return true }
     if (!T.scade) { T.scade = t + TEMPI.attesa; return true }
@@ -202,9 +240,35 @@ export function passo(T, t) {
   return false;
 }
 
+// Comandi di chi ha creato il tavolo.
+export function imposta(T, imp) { if (T.fase !== 'sala') return false; T.imp = pulisciImp({ ...T.imp, ...imp }); T.giro++; return true }
+export function inizia(T, t) {
+  if (T.fase !== 'sala' || T.posti.length < 2) return false;
+  const dentro = new Set([...T.posti.map(p => p.pid), ...T.coda]);
+  for (const pid of Object.keys(T.conti)) if (!dentro.has(pid)) delete T.conti[pid];
+  for (const c of Object.values(T.conti)) Object.assign(c, { fiches: T.imp.fiches, ricariche: 0, zero: 0 });
+  Object.assign(T, { fase: 'attesa', inizio: t, livello: 0, grande: grandeBuio(T.imp, 0), mano: 0, bottone: -1, scade: 0, vincitore: null, esito: null });
+  T.piccolo = T.grande / 2; T.giro++; return true;
+}
+// Torna alla sala d'attesa con gli stessi giocatori; una mano a metà si annulla.
+export function ricomincia(T) {
+  if (T.fase === 'gioco') for (const p of T.posti) conto(T, p.pid).fiches += p.inv;
+  T.posti = T.posti.filter(p => !p.via).map(p => nuovoPosto(p.pid)); riempi(T);
+  Object.assign(T, { fase: 'sala', scade: 0, turno: -1, tavola: [], esito: null, corsa: false, sb: -1, bb: -1, vincitore: null }); T.giro++; return true;
+}
+// Chiude la partita adesso: vince chi ha più fiches.
+export function termina(T) {
+  if (T.fase === 'sala' || T.fase === 'fine') return false;
+  if (T.fase === 'gioco') for (const p of T.posti) conto(T, p.pid).fiches += p.inv;
+  const primo = Object.entries(T.conti).sort((a, b) => b[1].fiches - a[1].fiches)[0];
+  Object.assign(T, { fase: 'fine', vincitore: primo?.[0] || null, scade: 0, turno: -1, tavola: [], esito: null, corsa: false, sb: -1, bb: -1 });
+  T.posti = T.posti.map(p => ({ ...nuovoPosto(p.pid), via: p.via })); T.giro++; return true;
+}
+
 // Dopo una ricarica della pagina del banco: la mano a metà si annulla e ognuno riprende le sue fiches.
 export function riprendi(T, t) {
   T.coda = [];
+  if (T.fase === 'sala' || T.fase === 'fine') { T.posti = []; return T }
   if (T.fase === 'gioco') for (const p of T.posti) conto(T, p.pid).fiches += p.inv;
   T.posti = T.posti.map(p => ({ ...nuovoPosto(p.pid), via: true }));
   T.fase = 'attesa'; T.scade = 0; T.turno = -1; T.tavola = []; T.esito = null; T.corsa = false; T.sb = T.bb = -1; T.giro++;
@@ -212,7 +276,7 @@ export function riprendi(T, t) {
 }
 export function azzera(T) {
   if (T.fase === 'gioco') return false;
-  for (const c of Object.values(T.conti)) Object.assign(c, { fiches: INIZIO, ricariche: 0 });
+  for (const c of Object.values(T.conti)) Object.assign(c, { fiches: T.imp.fiches, ricariche: 0, zero: 0 });
   T.giro++; return true;
 }
 
@@ -222,19 +286,25 @@ export function vista(T, pid, t) {
   const piatto = T.posti.reduce((s, x) => s + x.inv, 0);
   let miaMano = '';
   if (p && p.carte.length) miaMano = T.tavola.length ? nome(migliore([...p.carte, ...T.tavola])) : p.carte[0].slice(0, -1) === p.carte[1].slice(0, -1) ? 'Coppia' : '';
+  // bui: quelli della mano in corso e quando arrivano i prossimi
+  const ora = livelloA(T, t), giaG = T.fase === 'gioco' || T.fase === 'esito' ? T.grande : grandeBuio(T.imp, ora);
+  const bui = { piccolo: giaG / 2, grande: giaG, ...(T.imp.durata && giocando(T) ? { poi: grandeBuio(T.imp, ora + 1), tra: T.inizio + (ora + 1) * durataLivello(T.imp) - t, livello: ora + 1 } : {}) };
+  const classifica = T.fase !== 'fine' ? null : Object.entries(T.conti).sort((a, b) => (a[0] === T.vincitore ? -1 : b[0] === T.vincitore ? 1 : 0) || b[1].fiches - a[1].fiches || b[1].zero - a[1].zero).map(([, c]) => ({ nome: c.nome, fiches: c.fiches, ricariche: c.ricariche }));
   return {
+    imp: T.imp, bui, classifica, ricarica: T.fase !== 'sala' && T.fase !== 'fine' && puoRicaricare(T, t), fineRicariche: T.imp.ricarica === 'inizio' && giocando(T) ? Math.max(0, T.inizio + (T.imp.durata || 60) * 30000 - t) : 0,
     fase: T.fase, mano: T.mano, k: T.giro, resta: T.scade ? Math.max(0, T.scade - t) : 0, corsa: T.corsa,
-    tavola: T.tavola, piatto, nelPiatto: piatto - T.posti.reduce((s, x) => s + x.puntata, 0), alto: T.alto, piccolo: PICCOLO, grande: GRANDE,
+    tavola: T.tavola, piatto, nelPiatto: piatto - T.posti.reduce((s, x) => s + x.puntata, 0), alto: T.alto, piccolo: bui.piccolo, grande: bui.grande,
     posti: T.posti.map((x, i) => {
       const k = conto(T, x.pid);
-      return { nome: k.nome, fiches: k.fiches, ricariche: k.ricariche, via: x.via, stato: x.stato, puntata: x.puntata, detto: x.detto,
+      return { nome: k.nome, fiches: k.fiches, ricariche: k.ricariche, via: x.via, stato: x.stato, eliminato: !k.fiches && T.fase !== 'sala' && !puoRicaricare(T, t), puntata: x.puntata, detto: x.detto,
         carte: i === io || x.mostra ? x.carte : x.carte.map(() => null), bottone: i === T.bottone, sb: i === T.sb, bb: i === T.bb,
         mano: x.mostra && T.esito ? T.esito.forza[i] || '' : '', vinto: T.esito?.vinto[i] || 0 };
     }),
     turno: T.turno, io, inCoda: T.coda.includes(pid), miaMano,
     esito: T.esito && { piatti: T.esito.piatti },
     puo: p ? {
-      ricarica: c.fiches === 0 && !(T.fase === 'gioco' && inMano(p)),
+      ricarica: c.fiches === 0 && T.fase !== 'sala' && T.fase !== 'fine' && !(T.fase === 'gioco' && inMano(p)) && puoRicaricare(T, t),
+      eliminato: c.fiches === 0 && T.fase !== 'sala' && !puoRicaricare(T, t),
       ...(mio ? { lascia: true, check: p.puntata === T.alto, vedi: p.puntata < T.alto ? Math.min(T.alto - p.puntata, c.fiches) : 0,
         rilancia: puoRilanciare(T, p) ? { min: Math.min(minimo(T), p.puntata + c.fiches), max: p.puntata + c.fiches, gia: p.puntata } : null } : {})
     } : {}

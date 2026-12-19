@@ -1,0 +1,145 @@
+/* Tavoli di Foglio's Game, nello stile della tombola: panno a quadri, cartoncino color crema,
+   tasti rossi in rilievo. L'oro segna solo ciò che tocca a te. Ogni gioco cambia il colore del panno. */
+:root{color-scheme:dark;--bg:#0f4438;--deep:#0a3129;--well:#082720;--line:#1d5c4d;--soft:#b4d3c8;
+ --paper:#fbf1dc;--paper2:#ecdcb6;--wood:#f3dfb4;--woodedge:#b58a47;--red:#cf2430;--redink:#a81722;--gold:#f7b92f;--goldink:#352200;--ink:#fdf6e6;--brown:#4a3424;--brownsoft:#7a604a;
+ --slab:"Alfa Slab One",Georgia,serif}
+body.poker{--bg:#5c1727;--deep:#43101c;--well:#310a14;--line:#7b2b3c;--soft:#ecc3cc}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;
+ background:repeating-linear-gradient(0deg,#ffffff06 0 34px,#0000 34px 68px),repeating-linear-gradient(90deg,#ffffff06 0 34px,#0000 34px 68px),radial-gradient(120% 90% at 50% 40%,#0000 40%,#0000004d),var(--bg)}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h2{font:400 21px/1.2 var(--slab)}
+button,input,select{font:500 16px/1.2 Rubik,system-ui,sans-serif;color:inherit}
+button{border:0;border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;background:var(--line);color:var(--ink)}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.42;cursor:default;filter:none}
+button.main{background:var(--red);color:#fff;font-size:19px;font-weight:700;min-height:58px;box-shadow:0 5px 0 #7d0f18}
+button.main:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #7d0f18}
+button.oro{background:var(--gold);color:var(--goldink);font-weight:700;box-shadow:0 5px 0 #a3700f}
+button.oro:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #a3700f}
+button.carta2{background:var(--paper);color:var(--brown);font-weight:700;box-shadow:0 5px 0 var(--woodedge)}
+button.carta2:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--woodedge)}
+:is(button,input,select,a,summary):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],select{min-height:48px;border-radius:12px;border:2px solid #0000;padding:0 14px;background:var(--paper);color:var(--brown);width:100%}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a3424' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
+.codice{font:400 1em var(--slab);letter-spacing:.08em}
+.ini{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--wood);color:var(--redink);font:400 .78em/1 var(--slab);font-style:normal;flex:none;box-shadow:inset 0 0 0 2px var(--red)}
+
+/* testata, come quella della tombola */
+.barra{display:flex;align-items:center;gap:8px 12px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--deep);box-shadow:0 2px 0 #0003;position:relative;z-index:3}
+.barra h1{font:400 22px/1.1 var(--slab);white-space:nowrap}
+.esci{color:var(--ink);font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:8px 2px}.esci::before{content:"‹";font-size:1.7em;line-height:.6;margin-top:-.08em}
+.live{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700;background:var(--well);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#8aa;flex:none}
+.live[data-k=on]::before{background:#59d38c}.live[data-k=off]{background:var(--gold);color:var(--goldink)}.live[data-k=off]::before{background:var(--red)}
+.sp{flex:1}
+.barra button{min-height:40px;padding:0 13px;white-space:nowrap}
+#conn{grid-row:2;background:var(--paper);color:var(--brown);border-left:8px solid var(--red);padding:9px 14px;font-size:15px}
+
+/* sala d'attesa */
+#sala{grid-row:3;overflow:auto;padding:clamp(14px,3vw,28px) max(14px,env(safe-area-inset-right)) 28px max(14px,env(safe-area-inset-left))}
+.sala{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.foglio{background:var(--paper);color:var(--brown);border-radius:18px;padding:22px;box-shadow:0 6px 0 var(--paper2),0 16px 30px #0005}
+.foglio h2{color:var(--brown)}
+.invito{display:grid;gap:12px;justify-items:center;text-align:center}
+.invito .qr{background:#fff;padding:12px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--paper2)}
+.invito .qr img,.invito .qr canvas{width:min(220px,56vw);height:auto;display:block}
+.invito p{font-size:15px}
+.grande{font:400 clamp(34px,7vw,46px)/1 var(--slab);letter-spacing:.1em;color:var(--redink)}
+.invito button{background:var(--paper2);color:var(--brown);font-weight:700;width:100%}
+.colonna{display:grid;gap:16px}
+.riquadro{background:var(--deep);border-radius:18px;padding:18px 20px;display:grid;gap:10px}
+.riquadro h2 span{color:var(--soft);font:500 16px Rubik,system-ui,sans-serif}
+.gente{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.gente li{display:flex;align-items:center;gap:8px;background:var(--well);border-radius:99px;padding:5px 14px 5px 6px;font-weight:500;animation:entra .35s cubic-bezier(.2,1.3,.4,1) both}
+.gente li em{font-style:normal;color:var(--soft);font-size:13px}
+.gente .vuoto{background:none;padding:0;color:var(--soft);font-weight:400;animation:none}
+@keyframes entra{from{transform:scale(.6);opacity:0}}
+.riass{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.riass li::marker{color:var(--gold)}
+.hint{font-size:14px;color:var(--soft)}
+.via-sala{display:grid;gap:8px}
+.attesa{background:var(--well);border-radius:14px;padding:16px;text-align:center;font-size:17px}
+.attesa::before{content:"";display:block;width:12px;height:12px;margin:0 auto 10px;border-radius:50%;background:var(--gold);animation:pulsa 1.4s infinite}
+@keyframes pulsa{50%{transform:scale(1.6);opacity:.4}}
+@media(max-width:760px){.sala{grid-template-columns:1fr}.barra h1{display:none}
+ /* sul telefono il tasto Inizia resta sempre a portata di dito */
+ .via-sala{position:sticky;bottom:-28px;margin:0 -14px -28px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:var(--deep);box-shadow:0 -2px 0 #0003}
+ .invito .qr img,.invito .qr canvas{width:min(170px,44vw)}}
+@media(max-width:430px){.barra button#bInvita b{display:block}}
+
+/* finestre */
+dialog{border:0;border-radius:18px;padding:22px;color:var(--brown);background:var(--paper);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 8px 0 var(--paper2),0 20px 40px #0007}
+dialog::backdrop{background:#000a}
+dialog h2{color:var(--redink);margin-bottom:2px}
+dialog .pila,dialog form{display:grid;gap:12px}
+dialog button{background:var(--paper2);color:var(--brown)}
+dialog button.main{background:var(--red);color:#fff}
+dialog ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+dialog .nota{font-size:14px;color:var(--brownsoft)}
+dialog label{display:grid;gap:5px;font-size:15px;font-weight:500}
+dialog label.si{display:flex;align-items:center;gap:10px;cursor:pointer}
+dialog label.si input{width:22px;height:22px;accent-color:var(--red);color-scheme:light;flex:none}
+dialog select,dialog input[type=text]{border-color:var(--paper2);background-color:#fff}
+dialog details{background:#fff8;border-radius:12px;padding:10px 14px}
+dialog summary{cursor:pointer;font-weight:700}
+dialog .qr{justify-self:center;background:#fff;padding:12px;border-radius:12px}dialog .qr img,dialog .qr canvas{width:min(220px,56vw);height:auto;display:block}
+a.bottone{display:grid;place-items:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:700}
+a.bottone.pieno{background:var(--red);color:#fff;box-shadow:0 5px 0 #7d0f18}
+
+/* carte di cartoncino; il dorso è rosso con la cornice crema */
+.carta{--w:var(--c,54px);width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.12);background:linear-gradient(160deg,#fffaf0,var(--paper) 60%,#f3e4c4);color:#2b1d14;position:relative;flex:none;
+ box-shadow:0 0 0 1px #4a342433,0 calc(var(--w)*.05) 0 #d8c39a,0 4px 10px #0006;font:700 calc(var(--w)*.36)/1 Rubik,system-ui,sans-serif}
+.carta.r{color:var(--red)}
+.carta b{position:absolute;left:9%;top:7%;letter-spacing:-.06em}
+.carta i{position:absolute;left:9%;top:34%;font-style:normal;font-size:.82em}
+.carta::after{content:attr(data-s);position:absolute;right:10%;bottom:6%;font-size:1.55em;line-height:1;opacity:.9}
+.carta.dorso{border:calc(var(--w)*.07) solid var(--paper);background:repeating-linear-gradient(45deg,#ffffff24 0 2px,#0000 2px 8px),repeating-linear-gradient(-45deg,#ffffff24 0 2px,#0000 2px 8px),var(--red)}
+.carta.dorso::after{content:""}
+.vuota{width:var(--c,54px);height:calc(var(--c,54px)*1.42);border:2px dashed #ffffff38;border-radius:calc(var(--c,54px)*.12);flex:none}
+.carta.nuova{animation:dai .36s both cubic-bezier(.2,.8,.3,1)}
+@keyframes dai{from{transform:translateY(-26vh) rotate(-22deg) scale(.8);opacity:0}}
+
+/* gettoni: dischi con il bordo a tratti, come quelli veri */
+.gett{--g:22px;display:inline-grid;place-items:center;width:var(--g);height:var(--g);border-radius:50%;background:var(--f);border:calc(var(--g)*.14) dashed var(--b,#fff);box-shadow:0 0 0 1px #0004,0 2px 3px #0005;color:var(--t,#fff);flex:none;font-weight:700}
+.f10{--f:var(--wood);--b:var(--red);--t:var(--redink)}.f50{--f:var(--red)}.f100{--f:#1b1b1b;--b:var(--gold);--t:var(--gold)}.f500{--f:var(--gold);--b:#fff;--t:var(--goldink)}
+
+/* posti al tavolo */
+.targa{display:flex;gap:7px;align-items:center;max-width:100%;padding:3px 12px 3px 4px;border-radius:99px;background:var(--well);box-shadow:0 2px 0 #0003;font-size:14px;white-space:nowrap}
+.targa b{overflow:hidden;text-overflow:ellipsis;max-width:8em;font-weight:500}
+.targa span{color:var(--soft);font-variant-numeric:tabular-nums}
+.turno .targa{background:var(--gold);color:var(--goldink);box-shadow:0 0 0 4px #f7b92f40}.turno .targa span{color:inherit}
+.assente{opacity:.45}
+.esito{padding:2px 9px;border-radius:6px;background:var(--well);white-space:nowrap}
+.esito.su{background:var(--paper);color:#17683a}
+.esito.giu{background:#0000;color:var(--soft)}
+
+/* messaggio al centro: un cartellino */
+.msg{font:400 clamp(17px,2.7dvh,24px)/1.2 var(--slab);text-align:center;text-wrap:balance;min-height:1.2em;max-width:30em;padding:6px 16px;border-radius:10px;background:var(--paper);color:var(--brown);box-shadow:0 4px 0 var(--paper2)}
+.msg:empty{visibility:hidden}
+.msg.io{background:var(--gold);color:var(--goldink);box-shadow:0 4px 0 #a3700f}
+.aiuto{font-size:14px;color:var(--soft);text-align:center}
+.aiuto b{color:var(--gold)}
+
+/* comandi in basso */
+#comandi{grid-row:4;background:var(--deep);box-shadow:0 -2px 0 #0003;padding:0 12px max(12px,env(safe-area-inset-bottom))}
+#tempo{height:6px;margin:0 -12px 10px;background:var(--well)}
+#tempo i{display:block;height:100%;width:0;background:var(--soft)}
+#tempo.io i{background:var(--gold)}
+#azioni{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;min-height:60px;max-width:780px;margin:0 auto}
+#azioni p{font-size:16px;text-align:center;color:var(--soft)}
+#azioni>button{flex:1 1 112px;max-width:240px;font-size:18px;font-weight:700;min-height:56px}
+#azioni>button.lieve{flex:0 1 auto;font-size:16px}
+#azioni>button.consigliato{outline:3px solid var(--gold);outline-offset:3px}
+
+/* avvisi di chi entra e chi esce */
+.avvisi{position:fixed;z-index:50;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none;width:max-content;max-width:calc(100vw - 20px)}
+.avviso{background:var(--gold);color:var(--goldink);font-weight:700;font-size:15px;padding:8px 16px 8px 13px;border-radius:8px;box-shadow:0 6px 16px #0007;display:flex;align-items:center;gap:8px;animation:scende .3s cubic-bezier(.2,.9,.3,1.3) both;transition:opacity .35s,transform .35s}
+.avviso::before{content:"";width:9px;height:9px;border-radius:50%;background:#1d9a54;flex:none}
+.avviso.esce{background:var(--paper);color:var(--brown)}.avviso.esce::before{background:var(--red)}
+.avviso.via{opacity:0;transform:translateY(-8px)}
+@keyframes scende{from{opacity:0;transform:translateY(-14px) rotate(-2deg)}}
+@media(max-width:430px){.live{font-size:0;padding:5px}.live::before{width:11px;height:11px}}
+@media(prefers-reduced-motion:reduce){.carta.nuova,.avviso,.gente li{animation:none}.attesa::before{animation:none}}

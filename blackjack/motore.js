@@ -1,8 +1,22 @@
 // Regole e banco del blackjack. Nessun accesso a pagina, rete o orologio: l'ora arriva da fuori (t).
 // Il tavolo T vive solo sul dispositivo che fa da banco; agli altri va vista(T, pid, t), che non
 // contiene né il mazzo né la carta coperta.
-export const INIZIO = 1000, MIN = 10, MAX = 1000, POSTI = 7, MAZZI = 6;
-export const TEMPI = { punta: 15000, assicura: 10000, gioca: 25000, assente: 4000, banco: 900, esito: 7000 };
+export const POSTI = 7, MAZZI = 6;
+export const TEMPI = { assente: 4000, banco: 900, esito: 7000 };
+// Impostazioni: chi crea il tavolo le sceglie nella sala d'attesa. Ogni voce ha solo i valori elencati.
+export const SCELTE = {
+  fiches: [500, 1000, 2000, 5000],
+  puntate: ['10-500', '10-1000', '50-2000', '100-5000'],
+  paga: ['3:2', '6:5'],
+  s17: [true, false],          // il banco si ferma su 17 morbido (true) o pesca (false)
+  tempo: [15, 25, 45],         // secondi per decidere
+  ricarica: [true, false],
+  consigli: [true, false]
+};
+export const IMP = { fiches: 1000, puntate: '10-1000', paga: '3:2', s17: true, tempo: 25, ricarica: true, consigli: true };
+export const pulisciImp = (x = {}) => Object.fromEntries(Object.entries(IMP).map(([k, d]) => [k, SCELTE[k].includes(x[k]) ? x[k] : d]));
+const lim = T => { const [min, max] = T.imp.puntate.split('-').map(Number); return { min, max } };
+const tempo = (T, k) => T.imp.tempo * 1000 + (k === 'punta' ? 5000 : 0);
 const VALORI = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SEMI = ['s', 'h', 'd', 'c'];
 
 const aCaso = n => { // senza preferenze per i numeri bassi
@@ -23,25 +37,25 @@ export function valore(carte) {
 }
 const bj = carte => carte.length === 2 && valore(carte).tot === 21;
 
-export const creaTavolo = () => ({ v: 1, fase: 'puntate', scade: 0, giro: 0, mano: 1, mazzo: nuovoMazzo(), mescolato: true, banco: { carte: [], coperta: true }, posti: [], coda: [], turno: null, conti: {} });
+export const creaTavolo = (imp) => ({ v: 2, imp: pulisciImp(imp), fase: 'sala', scade: 0, giro: 0, mano: 1, mazzo: nuovoMazzo(), mescolato: true, banco: { carte: [], coperta: true }, posti: [], coda: [], turno: null, conti: {} });
 
 const conto = (T, pid) => T.conti[pid];
 const seduto = (T, pid) => T.posti.find(p => p.pid === pid);
 const nuovoPosto = pid => ({ pid, via: false, puntata: 0, mani: [], assic: null, assicNetto: 0 });
 
 export function siede(T, pid, nome) {
-  const c = T.conti[pid] ||= { nome, fiches: INIZIO, ricariche: 0, ultima: 100 };
+  const c = T.conti[pid] ||= { nome, fiches: T.imp.fiches, ricariche: 0, ultima: Math.max(lim(T).min, 100) };
   c.nome = nome;
   const p = seduto(T, pid);
   if (p) { p.via = false; return }
   if (!T.coda.includes(pid)) T.coda.push(pid);
-  if (T.fase === 'puntate') riempi(T);
+  if (T.fase === 'puntate' || T.fase === 'sala') riempi(T);
 }
 const riempi = T => { while (T.coda.length && T.posti.length < POSTI) T.posti.push(nuovoPosto(T.coda.shift())) };
 export function esce(T, pid, t) {
   T.coda = T.coda.filter(x => x !== pid);
   const p = seduto(T, pid); if (!p) return;
-  if (T.fase === 'puntate') { conto(T, pid).fiches += p.puntata; T.posti = T.posti.filter(x => x !== p); riempi(T); return }
+  if (T.fase === 'puntate' || T.fase === 'sala') { conto(T, pid).fiches += p.puntata; T.posti = T.posti.filter(x => x !== p); riempi(T); return }
   p.via = true; // la mano in corso si finisce: il banco sta per lui
   if (T.turno && T.posti[T.turno.p] === p) T.scade = Math.min(T.scade, t + TEMPI.assente);
 }
@@ -56,7 +70,7 @@ function distribuisci(T, t) {
   for (let k = 0; k < 2; k++) { for (const p of g) p.mani[0].carte.push(pesca(T)); T.banco.carte.push(pesca(T)) }
   for (const p of g) if (bj(p.mani[0].carte)) p.mani[0].stato = 'bj';
   T.giro++;
-  if (punti(T.banco.carte[0]) === 1) { T.fase = 'assicurazione'; T.scade = t + TEMPI.assicura; if (tuttiRisposto(T)) sbircia(T, t) } else sbircia(T, t);
+  if (punti(T.banco.carte[0]) === 1) { T.fase = 'assicurazione'; T.scade = t + tempo(T); if (tuttiRisposto(T)) sbircia(T, t) } else sbircia(T, t);
 }
 const puoAssicurare = (T, p) => p.mani.length > 0 && !p.via && p.assic === null && conto(T, p.pid).fiches >= p.puntata / 2;
 const tuttiRisposto = T => !T.posti.some(p => puoAssicurare(T, p));
@@ -71,7 +85,7 @@ function sbircia(T, t) {
 function avanza(T, t) {
   T.giro++;
   for (let p = 0; p < T.posti.length; p++) for (let m = 0; m < T.posti[p].mani.length; m++)
-    if (T.posti[p].mani[m].stato === 'gioca') { T.turno = { p, m }; T.scade = t + (T.posti[p].via ? TEMPI.assente : TEMPI.gioca); return }
+    if (T.posti[p].mani[m].stato === 'gioca') { T.turno = { p, m }; T.scade = t + (T.posti[p].via ? TEMPI.assente : tempo(T)); return }
   T.turno = null; T.fase = 'banco'; T.scade = t + TEMPI.banco;
 }
 function dopoCarta(m) { const { tot } = valore(m.carte); if (tot > 21) m.stato = 'sballa'; else if (tot === 21) m.stato = 'sta' }
@@ -84,11 +98,12 @@ function mosse(T, p, m) {
 // Ogni azione torna true solo se il banco l'ha accettata.
 export function azione(T, pid, d, t) {
   const p = seduto(T, pid), c = conto(T, pid); if (!p || !c) return false;
-  if (d.a === 'ricarica') { if (T.fase !== 'puntate' || p.puntata || c.fiches >= MIN) return false; c.fiches += INIZIO; c.ricariche++; return true }
+  const { min, max } = lim(T);
+  if (d.a === 'ricarica') { if (!T.imp.ricarica || T.fase !== 'puntate' || p.puntata || c.fiches >= min) return false; c.fiches += T.imp.fiches; c.ricariche++; return true }
   if (d.a === 'punta') {
     if (T.fase !== 'puntate') return false;
     const n = Number(d.n), disp = c.fiches + p.puntata;
-    if (!Number.isInteger(n) || n % MIN || n < 0 || n > Math.min(MAX, disp)) return false;
+    if (!Number.isInteger(n) || n % 10 || n < 0 || n && n < min || n > Math.min(max, disp)) return false;
     c.fiches = disp - n; p.puntata = n; return true;
   }
   if (d.a === 'assicura') {
@@ -120,11 +135,11 @@ function paga(T, t) {
       const h = valore(m.carte).tot;
       let e = 'perde', torna = 0;
       if (m.stato === 'sballa') e = 'sballa';
-      else if (m.stato === 'bj') { e = bbj ? 'pari' : 'bj'; torna = bbj ? m.puntata : m.puntata * 2.5 }
+      else if (m.stato === 'bj') { e = bbj ? 'pari' : 'bj'; torna = bbj ? m.puntata : m.puntata * (T.imp.paga === '6:5' ? 2.2 : 2.5) }
       else if (bbj) e = 'perde';
       else if (b > 21 || h > b) { e = 'vince'; torna = m.puntata * 2 }
       else if (h === b) { e = 'pari'; torna = m.puntata }
-      m.esito = e; m.netto = torna - m.puntata; c.fiches += torna;
+      torna = Math.round(torna); m.esito = e; m.netto = torna - m.puntata; c.fiches += torna;
     }
     if (p.assic) { p.assicNetto = bbj ? p.assic * 2 : -p.assic; if (bbj) c.fiches += p.assic * 3 }
   }
@@ -141,8 +156,8 @@ export function passo(T, t) {
   const scaduto = t >= T.scade;
   if (T.fase === 'puntate') {
     if (!T.posti.some(p => p.puntata)) { if (!T.scade) return false; T.scade = 0; return true }
-    if (T.posti.every(p => p.puntata || conto(T, p.pid).fiches < MIN)) { distribuisci(T, t); return true }
-    if (!T.scade) { T.scade = t + TEMPI.punta; return true }
+    if (T.posti.every(p => p.puntata || conto(T, p.pid).fiches < lim(T).min)) { distribuisci(T, t); return true }
+    if (!T.scade) { T.scade = t + tempo(T, 'punta'); return true }
     if (scaduto) { distribuisci(T, t); return true }
     return false;
   }
@@ -153,16 +168,34 @@ export function passo(T, t) {
     T.giro++;
     if (T.banco.coperta) { T.banco.coperta = false; T.scade = t + TEMPI.banco; return true }
     const serve = T.posti.some(p => p.mani.some(m => m.stato === 'sta'));
-    if (serve && valore(T.banco.carte).tot < 17) { T.banco.carte.push(pesca(T)); T.scade = t + TEMPI.banco; return true }
+    const b = valore(T.banco.carte), pesca17 = b.tot === 17 && b.morbido && !T.imp.s17;
+    if (serve && (b.tot < 17 || pesca17)) { T.banco.carte.push(pesca(T)); T.scade = t + TEMPI.banco; return true }
     paga(T, t); return true;
   }
   if (T.fase === 'esito') { nuovaMano(T); return true }
   return false;
 }
 
+// Comandi di chi ha creato il tavolo.
+export function imposta(T, imp) { if (T.fase !== 'sala') return false; T.imp = pulisciImp({ ...T.imp, ...imp }); T.giro++; return true }
+export function inizia(T) {
+  if (T.fase !== 'sala' || !T.posti.length) return false;
+  const dentro = new Set([...T.posti.map(p => p.pid), ...T.coda]);
+  for (const pid of Object.keys(T.conti)) if (!dentro.has(pid)) delete T.conti[pid];
+  for (const c of Object.values(T.conti)) Object.assign(c, { fiches: T.imp.fiches, ricariche: 0, ultima: Math.max(lim(T).min, 100) });
+  T.fase = 'puntate'; T.scade = 0; T.mano = 1; T.giro++; return true;
+}
+// Torna alla sala d'attesa con gli stessi giocatori: le puntate non ancora giocate tornano indietro.
+export function ricomincia(T) {
+  for (const p of T.posti) conto(T, p.pid).fiches += p.puntata;
+  T.posti = T.posti.filter(p => !p.via).map(p => nuovoPosto(p.pid)); riempi(T);
+  Object.assign(T, { fase: 'sala', scade: 0, turno: null, banco: { carte: [], coperta: true } }); T.giro++; return true;
+}
+
 // Dopo una ricarica della pagina del banco: nessuno è ancora tornato, si aspetta un po'.
 export function riprendi(T, t) {
   T.coda = [];
+  if (T.fase === 'sala') { T.posti = []; return T }
   if (T.fase === 'puntate') { for (const p of T.posti) conto(T, p.pid).fiches += p.puntata; T.posti = []; T.scade = 0 }
   else { for (const p of T.posti) p.via = true; T.scade = t + 15000 }
   return T;
@@ -170,15 +203,39 @@ export function riprendi(T, t) {
 export function azzera(T) {
   if (T.fase !== 'puntate') return false;
   for (const p of T.posti) p.puntata = 0;
-  for (const c of Object.values(T.conti)) Object.assign(c, { fiches: INIZIO, ricariche: 0, ultima: 100 });
+  for (const c of Object.values(T.conti)) Object.assign(c, { fiches: T.imp.fiches, ricariche: 0, ultima: Math.max(lim(T).min, 100) });
   T.scade = 0; T.giro++; return true;
+}
+
+// La mossa giusta secondo la strategia di base (più mazzi, raddoppio dopo la divisione).
+export function consiglio(m, scoperta, puo) {
+  const d = punti(scoperta) === 1 ? 11 : punti(scoperta), { tot, morbido } = valore(m.carte);
+  const R = x => puo.raddoppia ? 'raddoppia' : x;
+  if (puo.dividi) {
+    const v = punti(m.carte[0]);
+    if (v === 1 || v === 8 || v === 9 && d !== 7 && d < 10 || (v === 2 || v === 3 || v === 7) && d <= 7 || v === 6 && d <= 6 || v === 4 && (d === 5 || d === 6)) return 'dividi';
+  }
+  if (morbido) {
+    if (tot >= 19) return 'stai';
+    if (tot === 18) return d >= 3 && d <= 6 ? R('stai') : d <= 8 ? 'stai' : 'carta';
+    if (tot === 17) return d >= 3 && d <= 6 ? R('carta') : 'carta';
+    if (tot >= 15) return d >= 4 && d <= 6 ? R('carta') : 'carta';
+    return d >= 5 && d <= 6 ? R('carta') : 'carta';
+  }
+  if (tot >= 17) return 'stai';
+  if (tot >= 13) return d <= 6 ? 'stai' : 'carta';
+  if (tot === 12) return d >= 4 && d <= 6 ? 'stai' : 'carta';
+  if (tot === 11) return d === 11 ? 'carta' : R('carta');
+  if (tot === 10) return d <= 9 ? R('carta') : 'carta';
+  if (tot === 9) return d >= 3 && d <= 6 ? R('carta') : 'carta';
+  return 'carta';
 }
 
 export function vista(T, pid, t) {
   const io = T.posti.findIndex(p => p.pid === pid), p = T.posti[io], c = conto(T, pid);
   const mio = T.turno && T.turno.p === io, aperte = T.banco.coperta ? T.banco.carte.slice(0, 1) : T.banco.carte;
   return {
-    fase: T.fase, mano: T.mano, k: T.giro, resta: T.scade ? Math.max(0, T.scade - t) : 0, mescolato: T.mescolato,
+    imp: T.imp, ...lim(T), fase: T.fase, mano: T.mano, k: T.giro, resta: T.scade ? Math.max(0, T.scade - t) : 0, mescolato: T.mescolato,
     banco: { carte: T.banco.carte.map((x, i) => T.banco.coperta && i ? null : x), tot: aperte.length ? valore(aperte).tot : 0, bj: !T.banco.coperta && bj(T.banco.carte) },
     posti: T.posti.map(x => {
       const k = conto(T, x.pid);
@@ -186,6 +243,8 @@ export function vista(T, pid, t) {
         mani: x.mani.map(m => ({ carte: m.carte, ...valore(m.carte), puntata: m.puntata, stato: m.stato, doppia: !!m.doppia, esito: m.esito || '', netto: m.netto || 0 })) };
     }),
     turno: T.turno, io, coda: T.coda.length, inCoda: T.coda.includes(pid), ultima: c ? c.ultima : 0,
-    puo: p ? { punta: T.fase === 'puntate', ricarica: T.fase === 'puntate' && !p.puntata && c.fiches < MIN, assicura: T.fase === 'assicurazione' && puoAssicurare(T, p), ...(mio ? mosse(T, p, p.mani[T.turno.m]) : {}) } : {}
+    puo: p ? { punta: T.fase === 'puntate', ricarica: T.imp.ricarica && T.fase === 'puntate' && !p.puntata && c.fiches < lim(T).min, finito: !T.imp.ricarica && T.fase === 'puntate' && !p.puntata && c.fiches < lim(T).min,
+      assicura: T.fase === 'assicurazione' && puoAssicurare(T, p), ...(mio ? mosse(T, p, p.mani[T.turno.m]) : {}) } : {},
+    consiglio: !T.imp.consigli || !p ? '' : mio ? consiglio(p.mani[T.turno.m], T.banco.carte[0], mosse(T, p, p.mani[T.turno.m])) : T.fase === 'assicurazione' && puoAssicurare(T, p) ? 'no' : ''
   };
 }

@@ -14,7 +14,8 @@ test('valore delle mani', () => {
 });
 
 function tavolo(fiches) {
-  const T = P.creaTavolo(); fiches.forEach((f, i) => { P.siede(T, 'p' + i, 'G' + i); T.conti['p' + i].fiches = f });
+  const T = P.creaTavolo({ durata: 0, ricarica: 'sempre' }); fiches.forEach((f, i) => P.siede(T, 'p' + i, 'G' + i));
+  P.inizia(T, 0); fiches.forEach((f, i) => { T.conti['p' + i].fiches = f });
   P.passo(T, 0); P.passo(T, 1e9); return T;
 }
 const totale = T => Object.values(T.conti).reduce((s, c) => s + c.fiches, 0) + T.posti.reduce((s, p) => s + p.inv, 0) * (T.fase === 'gioco');

@@ -4,7 +4,8 @@ import * as P from '../poker/motore.js';
 
 // tavolo con n giocatori e la prima mano già data
 function tavolo(fiches) {
-  const T = P.creaTavolo(); fiches.forEach((f, i) => { P.siede(T, 'p' + i, 'G' + i); T.conti['p' + i].fiches = f });
+  const T = P.creaTavolo({ durata: 0, ricarica: 'sempre' }); fiches.forEach((f, i) => P.siede(T, 'p' + i, 'G' + i));
+  P.inizia(T, 0); fiches.forEach((f, i) => { T.conti['p' + i].fiches = f });
   P.passo(T, 0); P.passo(T, 1e9); return T;
 }
 const chi = T => T.posti[T.turno]?.pid;
