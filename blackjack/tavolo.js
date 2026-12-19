@@ -1,5 +1,6 @@
-import { apriTavolo, entraTavolo, battito, pulisci } from '../comune/rete.js?v=1';
-import * as M from './motore.js?v=1';
+import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica } from '../comune/rete.js?v=2';
+import { avviso, partitaChiusa } from '../comune/ui.js?v=2';
+import * as M from './motore.js?v=2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -31,11 +32,12 @@ function fai(d) {
 }
 function iniziaBanco() {
   let salvato = null; if (!nuovo) try { salvato = JSON.parse(leggi('fg-bj-' + codice)) } catch { /* tavolo illeggibile: se ne apre uno nuovo */ }
+  if (!nuovo && (!salvato || scaduta(codice))) { dimentica(codice); return partitaChiusa(codice) }
   T = salvato?.v === 1 ? M.riprendi(salvato, Date.now()) : M.creaTavolo();
   rete = apriTavolo({
-    gioco: 'blackjack', codice, nuovo: !!nuovo, suStato,
+    gioco: 'blackjack', codice, nuovo: !!nuovo, suStato, suAvviso: avviso,
     suPronto: () => {
-      scrivi('fg-ultimo', codice);
+      scrivi('fg-ultimo-bj', codice);
       if (siedo) M.siede(T, IO, nome);
       cambiato(); battito(250, () => { if (M.passo(T, Date.now())) cambiato() });
       if (nuovo) invita();
@@ -48,7 +50,7 @@ function iniziaBanco() {
     statoPer: pid => ({ v: M.vista(T, pid, Date.now()) })
   });
 }
-function inizia() { if (banco) iniziaBanco(); else rete = entraTavolo({ gioco: 'blackjack', codice, nome: () => nome, suStato, suMessaggio: d => mostra(d.v) }) }
+function inizia() { if (banco) iniziaBanco(); else rete = entraTavolo({ gioco: 'blackjack', codice, nome: () => nome, suStato, suAvviso: avviso, suMessaggio: d => mostra(d.v) }) }
 
 /* ---------- tavolo ---------- */
 const SEME = { s: '♠', h: '♥', d: '♦', c: '♣' };
@@ -71,7 +73,7 @@ function posto(p, i) {
       <div class="sotto">${e ? `<span class="esito${m.netto > 0 ? ' su' : ''}">${ESITI[e](m)}</span>` : gettone(m.puntata)}</div></div>`;
   }).join('') : `<div class="blocco"><div class="mano"><div class="vuota"></div></div><div class="sotto">${p.puntata ? gettone(p.puntata) : v.fase === 'puntate' ? '' : 'Salta la mano'}</div></div>`;
   return `<article class="posto${turno ? ' turno' : ''}${p.via ? ' assente' : ''}"><div class="mani">${mani}</div>
-    <div class="targa"><b>${esc(p.nome)}</b><span>${n(p.fiches)}${p.ricariche ? ` (${p.ricariche} ${p.ricariche > 1 ? 'ricariche' : 'ricarica'})` : ''}</span></div></article>`;
+    <div class="targa"><i class="ini" aria-hidden="true">${esc([...p.nome][0].toUpperCase())}</i><b>${esc(p.nome)}</b><span>${n(p.fiches)}${p.ricariche ? ` (${p.ricariche} ${p.ricariche > 1 ? 'ricariche' : 'ricarica'})` : ''}</span></div></article>`;
 }
 
 function messaggio() {
@@ -186,6 +188,6 @@ if (banco) {
   // chiudere questa pagina ferma il tavolo per tutti
   let ok = false;
   addEventListener('beforeunload', e => { if (!ok && v && v.posti.some((p, i) => i !== v.io)) { e.preventDefault(); e.returnValue = '' } });
-  $('esci').onclick = e => { if (v?.posti.some((p, i) => i !== v.io) && !confirm('Se esci il tavolo si ferma per tutti. Potrai riprenderlo dalla home. Uscire?')) e.preventDefault(); else ok = true };
+  $('esci').onclick = e => { if (v?.posti.some((p, i) => i !== v.io) && !confirm('Se esci il tavolo si ferma per tutti. Potrai riprenderlo dalla home entro 5 minuti. Uscire?')) e.preventDefault(); else ok = true };
 }
 if (via) leggi('fg-nome') ? inizia() : chiediNome();

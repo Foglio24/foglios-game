@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a1020">
+<meta name="description" content="Texas Hold'em online con gli amici: il banco dà le carte da solo, basta un codice per sedersi.">
+<title>Texas Hold'em</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comune/stile.css?v=2">
+<link rel="stylesheet" href="tavolo.css?v=2">
+</head>
+<body class="panno">
+<header>
+  <a href="../" id="esci" class="esci">Esci</a>
+  <span id="live" data-k="wait">Collegamento…</span>
+  <span class="sp"></span>
+  <button id="bInvita">Invita <b class="codice" id="cod"></b></button>
+  <button id="bMenu" aria-label="Regole e opzioni">Menu</button>
+</header>
+<p id="conn" role="status" hidden></p>
+<main id="tavolo">
+  <section id="altri" aria-label="Altri giocatori"></section>
+  <section id="centro" aria-label="Tavola">
+    <p id="piatto"></p>
+    <div id="carte" class="mano"></div>
+    <p id="msg" aria-live="polite"></p>
+  </section>
+  <section id="mio" aria-label="Le tue carte"></section>
+</main>
+<footer id="comandi"><div id="tempo"><i></i></div><div id="azioni"></div></footer>
+
+<dialog id="dNome"><form method="dialog" id="fNome"><h2>Come ti chiami?</h2><p>Gli altri al tavolo vedranno questo nome.</p><input type="text" id="nome" maxlength="20" autocomplete="nickname" aria-label="Il tuo nome"><button class="pieno">Siediti</button></form></dialog>
+<dialog id="dInvita"><div class="pila"><h2>Invita gli amici</h2><div id="qr"></div><p>Inquadrano il QR, aprono il link, oppure scrivono il codice <b class="codice" id="cod2"></b> nella home.</p><button class="pieno" id="copia">Copia il link</button><button data-chiudi>Vai al tavolo</button></div></dialog>
+<dialog id="dMenu"><div class="pila"><h2>Regole del tavolo</h2>
+  <ul><li>Ognuno riceve due carte coperte. In tavola escono tre carte (flop), poi una (turn), poi l'ultima (river). Prima di ogni uscita si punta.</li>
+    <li>Vince la mano migliore di cinque carte, scelte tra le tue due e le cinque in tavola.</li>
+    <li>Dalla più forte: scala reale, scala colore, poker, full, colore, scala, tris, doppia coppia, coppia, carta alta.</li>
+    <li>Bui da 10 e 20. Si parte con 1.000 fiches finte. Senza limite: puoi puntare tutto (all-in).</li>
+    <li>Hai 30 secondi per decidere. Poi il gioco fa check, oppure lascia se c'è da pagare.</li>
+    <li>Chi va all-in con meno fiches può vincere solo la parte di piatto che ha coperto.</li></ul>
+  <button id="bNome">Cambia nome</button>
+  <div class="pila" id="soloBanco" hidden><button id="bSiedo"></button><button id="bAzzera">Riporta tutti a 1.000 fiches</button><p class="nota" id="notaBanco"></p></div>
+  <button class="pieno" data-chiudi>Chiudi</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js" integrity="sha384-Wc5O7PtWSXXJ6LTS7Miij28L1Q3ip54+UlMs+FDhQw+Py1DmDbVCaan/v0WkAwOg" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<script type="module" src="tavolo.js?v=2"></script>
+</body>
+</html>

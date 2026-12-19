@@ -23,6 +23,11 @@ dialog{border:0;border-radius:14px;padding:22px;color:var(--inchiostro);backgrou
 dialog::backdrop{background:#07142ecc}
 dialog form,dialog .pila{display:grid;gap:12px}
 .codice{font:400 1em var(--slab);letter-spacing:.08em}
+/* panno dei tavoli: grana leggera e una luce che scende dall'alto */
+:root{--grana:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+.panno{background:var(--grana),radial-gradient(130% 75% at 50% 0%,var(--luce) 0%,var(--panno) 52%,var(--ombra) 100%);background-attachment:fixed}
+.ini{display:inline-grid;place-items:center;width:1.6em;height:1.6em;margin:0 -2px 0 -7px;border-radius:50%;background:#ffffff26;font:700 .8em/1 Rubik,system-ui,sans-serif;font-style:normal;flex:none}
+.esci{display:inline-flex;align-items:center;gap:6px;text-decoration:none}.esci::before{content:"‹";font-size:1.6em;line-height:.6;margin-top:-.08em}
 
 /* carte: il dorso è un foglio a quadretti con il suo margine rosso */
 .carta{--w:var(--c,54px);width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.11);background:#fff;color:var(--inchiostro);position:relative;flex:none;box-shadow:0 0 0 1px #17204633,0 3px 7px #0005;font:700 calc(var(--w)*.42)/1 Rubik,system-ui,sans-serif}
@@ -30,3 +35,14 @@ dialog form,dialog .pila{display:grid;gap:12px}
 .carta b{position:absolute;left:9%;top:7%;font-weight:700;letter-spacing:-.06em}
 .carta i{position:absolute;left:8%;bottom:7%;font-style:normal;font-size:1.12em}
 .carta.dorso{--q:calc(var(--w)/7);border:calc(var(--w)*.06) solid #fff;background:linear-gradient(90deg,#0000 22%,var(--margine) 22% 26%,#0000 26%),linear-gradient(#9fbcd6 1px,#0000 1px) 0 0/var(--q) var(--q),linear-gradient(90deg,#9fbcd6 1px,#0000 1px) 0 0/var(--q) var(--q),#e6f0f8}
+a.bottone{display:grid;place-items:center;min-height:46px;border-radius:10px;text-decoration:none;font-weight:700}
+a.bottone.pieno{background:var(--penna);color:#fff}
+
+/* avvisi: un foglietto giallo che scende dall'alto */
+.avvisi{position:fixed;z-index:50;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none;width:max-content;max-width:calc(100vw - 20px)}
+.avviso{background:var(--giallo);color:var(--inchiostro);font-weight:700;font-size:15px;padding:7px 16px 7px 13px;border-radius:6px;box-shadow:0 6px 16px #0006;display:flex;align-items:center;gap:8px;animation:scende .3s cubic-bezier(.2,.9,.3,1.3) both;transition:opacity .35s,transform .35s}
+.avviso::before{content:"";width:9px;height:9px;border-radius:50%;background:#1d9a54;flex:none}
+.avviso.esce{background:#fff}.avviso.esce::before{background:var(--margine)}
+.avviso.via{opacity:0;transform:translateY(-8px)}
+@keyframes scende{from{opacity:0;transform:translateY(-14px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.avviso{animation:none;transition:none}}

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f9fc">
-<meta name="description" content="Tombola e blackjack online con gli amici: ognuno dal suo dispositivo, basta un codice.">
+<meta name="description" content="Tombola, blackjack e Texas Hold'em online con gli amici: ognuno dal suo dispositivo, basta un codice.">
 <title>Foglio's Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comune/stile.css?v=1">
+<link rel="stylesheet" href="comune/stile.css?v=2">
 <style>
 main{max-width:1120px;margin:0 auto;padding:40px 24px 48px 72px;position:relative}
 main::before{content:"";position:absolute;left:47px;top:0;bottom:0;border-left:2px solid var(--margine)}
@@ -17,19 +17,23 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
  background:repeating-linear-gradient(-52deg,var(--penna) 0 2px,#0000 2px 8px);-webkit-background-clip:text;background-clip:text}
 .sotto{font-size:19px;max-width:34em}
 .cose{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:48px;margin-top:40px;align-items:start}
-.entra{display:grid;gap:12px;background:var(--carta);box-shadow:0 0 0 2px var(--penna);border-radius:4px;padding:20px}
+.entra{display:grid;gap:12px;background:#fff;box-shadow:0 0 0 2px var(--penna),6px 7px 0 #1f3a9326;border-radius:4px;padding:24px 20px 20px;position:relative;transform:rotate(-.6deg)}
+/* due pezzi di nastro adesivo tengono il foglietto */
+.entra::before,.entra::after{content:"";position:absolute;top:-11px;width:78px;height:22px;background:#ffe14dbf;box-shadow:0 1px 2px #0002}
+.entra::before{left:18px;transform:rotate(-5deg)}.entra::after{right:18px;transform:rotate(4deg)}
 .entra label{font-size:15px;font-weight:500;display:grid;gap:5px}
 #codice{font:400 25px var(--slab);letter-spacing:.14em;text-transform:uppercase}
 #codice::placeholder{font:400 16px Rubik,system-ui,sans-serif;letter-spacing:0;text-transform:none}
 .entra button{min-height:54px;font-size:18px}
 .giochi{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.gioco{display:grid;grid-template-columns:150px 1fr auto;gap:22px;align-items:center;min-height:132px;padding:16px 22px 16px 16px;color:#fff;border-radius:4px}
+.gioco{display:grid;grid-template-columns:150px 1fr auto;gap:22px;align-items:center;min-height:132px;padding:16px 22px 16px 16px;color:#fff;border-radius:6px;background-image:var(--grana),radial-gradient(120% 140% at 0% 0%,#ffffff1f,#0000 60%);box-shadow:5px 6px 0 #17204626;transition:transform .18s,box-shadow .18s}
+.gioco:hover{transform:translate(-2px,-2px);box-shadow:8px 9px 0 #17204626}
+.etich{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.etich span{font-size:12px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:99px;background:#ffffff24}
 .gioco h3{font:400 25px/1.1 var(--slab);margin-bottom:5px}
 .gioco p{font-size:15px;line-height:1.4;max-width:36em}
 .gioco button{background:#fff;color:var(--inchiostro);font-weight:700;min-height:52px;white-space:nowrap}
 .gioco button:hover{background:var(--giallo)}
-.tombola{background:#0f4438}.bj{background:#1b4a8a}.poker{background:#7c2036}
-.poker button{background:#ffffff26;color:#fff;opacity:1}
+.tombola{background-color:#0f4438}.bj{background-color:#1b4a8a}.poker{background-color:#7c2036}
 .fig{display:flex;justify-content:center;align-items:center;height:100px;--c:56px}
 .fig .carta+.carta{margin-left:-24px}
 .bj .carta:first-child{transform:rotate(-9deg)}.bj .carta:last-child{transform:rotate(8deg) translateY(4px)}
@@ -38,9 +42,15 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
 .cart{display:grid;grid-template-columns:repeat(4,32px);gap:3px;background:#ecdcb6;padding:6px;border-radius:5px;transform:rotate(-4deg)}
 .cart s{height:25px;background:#fbf1dc;border-radius:3px;text-decoration:none;color:#4a3424;font:400 14px/25px var(--slab);text-align:center}
 .cart s:empty{background:#dcc898}.cart s.k{background:#cf2430;color:#fff;border-radius:50%}
-.riprendi{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.riprendi{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px}
+.riprendi:not(:empty)::before{content:"Le tue partite aperte";flex-basis:100%;font-weight:700;font-size:15px}
+.riprendi button{background:var(--giallo);color:var(--inchiostro);box-shadow:3px 4px 0 #17204626;transform:rotate(-1deg)}.riprendi button:nth-child(even){transform:rotate(1deg)}
+.passi{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;counter-reset:p}
+.passi li{counter-increment:p;font-size:15px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.passi li::before{content:counter(p);font:400 30px/1 var(--slab);color:var(--margine)}
+.passi b{display:block;font-size:16px}
 .nota{margin-top:40px;max-width:62ch;color:var(--tenue);font-size:15px;background:var(--carta)}
-@media(max-width:860px){main{padding:28px 18px 40px 42px}main::before{left:25px}h1{-webkit-text-stroke-width:2px;margin-bottom:6px}.sotto{font-size:17px}.cose{grid-template-columns:1fr;gap:28px;margin-top:24px}}
+@media(max-width:860px){.passi{grid-template-columns:1fr;gap:14px;margin-top:32px}main{padding:28px 18px 40px 42px}main::before{left:25px}h1{-webkit-text-stroke-width:2px;margin-bottom:6px}.sotto{font-size:17px}.cose{grid-template-columns:1fr;gap:28px;margin-top:24px}}
 @media(max-width:560px){.gioco{grid-template-columns:84px 1fr;gap:8px 14px;padding:14px}.gioco button{grid-column:1/-1}.fig{--c:42px;height:76px}.poker .fig{--c:34px}.poker .carta+.carta{margin-left:-24px}.cart{grid-template-columns:repeat(3,24px)}.cart s{height:21px;font-size:12px;line-height:21px}.cart s:nth-child(4n){display:none}.gioco h3{font-size:22px}}
 </style>
 </head>
@@ -61,27 +71,32 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
       <ul class="giochi">
         <li class="gioco tombola">
           <div class="fig" aria-hidden="true"><div class="cart"><s>7</s><s></s><s class="k">24</s><s>31</s><s></s><s class="k">18</s><s>26</s><s></s><s>9</s><s>15</s><s></s><s>90</s></div></div>
-          <div><h3>Tombola</h3><p>Il tabellone sta su un computer o sulla TV, le cartelle sui telefoni. Ogni vincita è una sfida da superare.</p></div>
+          <div><h3>Tombola</h3><p>Il tabellone sta su un computer o sulla TV, le cartelle sui telefoni. Ogni vincita è una sfida da superare.</p><p class="etich"><span>Tabellone in TV</span><span>Con sfide</span></p></div>
           <button id="creaTombola">Crea tombola</button>
         </li>
         <li class="gioco bj">
           <div class="fig" aria-hidden="true"><div class="carta"><b>A</b><i>♠</i></div><div class="carta r"><b>K</b><i>♥</i></div></div>
-          <div><h3>Blackjack</h3><p>Fino a 7 giocatori contro il banco, che gioca da solo. Si parte con 1.000 fiches finte.</p></div>
+          <div><h3>Blackjack</h3><p>Tutti contro il banco, che gioca da solo. Si parte con 1.000 fiches finte.</p><p class="etich"><span>Fino a 7 giocatori</span><span>Fiches finte</span></p></div>
           <button id="creaBj">Crea tavolo</button>
         </li>
         <li class="gioco poker">
-          <div class="fig" aria-hidden="true"><div class="carta dorso"></div><div class="carta dorso"></div><div class="carta dorso"></div><div class="carta dorso"></div><div class="carta dorso"></div></div>
-          <div><h3>Texas Hold'em</h3><p>Due carte a testa e cinque in tavola. È il prossimo gioco in preparazione.</p></div>
-          <button disabled>In arrivo</button>
+          <div class="fig" aria-hidden="true"><div class="carta"><b>A</b><i>♣</i></div><div class="carta r"><b>A</b><i>♦</i></div><div class="carta dorso"></div><div class="carta r"><b>A</b><i>♥</i></div><div class="carta"><b>A</b><i>♠</i></div></div>
+          <div><h3>Texas Hold'em</h3><p>Due carte a testa e cinque in tavola, tra amici. Il banco dà le carte e conta i piatti.</p><p class="etich"><span>Da 2 a 8 giocatori</span><span>Fiches finte</span></p></div>
+          <button id="creaPk">Crea tavolo</button>
         </li>
       </ul>
       <div class="riprendi" id="riprendi"></div>
     </section>
   </div>
-  <p class="nota">Chi crea la partita tiene la pagina aperta fino alla fine: è il suo dispositivo a collegare gli altri. Le fiches sono finte e non valgono denaro.</p>
+  <ol class="passi">
+    <li><span><b>Crea la partita</b>Scegli il gioco: il tuo dispositivo farà da banco.</span></li>
+    <li><span><b>Invita gli amici</b>Inquadrano il QR o scrivono il codice qui sopra.</span></li>
+    <li><span><b>Giocate</b>Quando qualcuno entra o esce, al tavolo compare un avviso.</span></li>
+  </ol>
+  <p class="nota">Chi crea la partita tiene la pagina aperta fino alla fine: è il suo dispositivo a collegare gli altri. Una partita rimasta vuota per 5 minuti si cancella da sola. Le fiches sono finte e non valgono denaro.</p>
 </main>
 <script type="module">
-import { nuovoCodice, LETTERE, pulisci } from './comune/rete.js?v=1';
+import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=2';
 const $ = id => document.getElementById(id);
 // La tombola ha la sua pagina e il suo codice: da qui si apre soltanto, senza toccarla.
 const TOMBOLA = 'https://foglio24.github.io/tombola-capodanno/', KT = 'tombola-capodanno-v1';
@@ -105,13 +120,17 @@ $('entra').onsubmit = e => {
   const c = $('codice').value;
   if (!salvaNome()) return errore('Scrivi il tuo nome.', 'nome');
   if (c.length === 6) { location.href = TOMBOLA + '#gioca-' + c; return }
-  if (c.length === 7 && LETTERE[c[0]] === 'blackjack') { location.href = 'blackjack/#gioca-' + c; return }
-  errore(c ? 'Questo codice non corrisponde a nessun gioco. La tombola ha 6 lettere, il blackjack 7 e comincia con B.' : 'Scrivi il codice della partita.', 'codice');
+  if (c.length === 7 && LETTERE[c[0]]) { location.href = LETTERE[c[0]] + '/#gioca-' + c; return }
+  errore(c ? 'Questo codice non corrisponde a nessun gioco. La tombola ha 6 lettere; blackjack e poker 7, e cominciano con B o con P.' : 'Scrivi il codice della partita.', 'codice');
 };
 $('creaTombola').onclick = () => { salvaNome(); location.href = TOMBOLA + '#host-' + nuovoCodice('') };
 $('creaBj').onclick = () => { salvaNome(); location.href = 'blackjack/#tavolo-' + nuovoCodice('B') + '-nuovo' };
-for (const [k, testo, via] of [['fg-ultimo', 'Riprendi il blackjack', c => 'blackjack/#tavolo-' + c], [KT + '-host', 'Riprendi la tombola', c => TOMBOLA + '#host-' + c]]) {
-  const c = leggi(k); if (!/^[A-Z]{6,7}$/.test(c || '')) continue;
+$('creaPk').onclick = () => { salvaNome(); location.href = 'poker/#tavolo-' + nuovoCodice('P') + '-nuovo' };
+// le partite vuote da più di 5 minuti si cancellano; la tombola fa lo stesso con le sue
+pulisciVecchie();
+let ultimaT = leggi(KT + '-host'); try { if (ultimaT && !(Date.now() - (JSON.parse(leggi(KT + '-vivo-' + ultimaT)) || 0) < 5 * 60000)) ultimaT = '' } catch { ultimaT = '' }
+for (const [c, testo, via] of [[leggi('fg-ultimo-bj') || leggi('fg-ultimo'), 'Riprendi il blackjack', c => 'blackjack/#tavolo-' + c], [leggi('fg-ultimo-pk'), 'Riprendi il poker', c => 'poker/#tavolo-' + c], [ultimaT, 'Riprendi la tombola', c => TOMBOLA + '#host-' + c]]) {
+  if (!/^[A-Z]{6,7}$/.test(c || '') || c.length === 7 && scaduta(c)) continue;
   const b = document.createElement('button'); b.textContent = `${testo} ${c}`; b.onclick = () => { salvaNome(); location.href = via(c) }; $('riprendi').append(b);
 }
 </script>

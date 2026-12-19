@@ -1,9 +1,9 @@
 /* Panno blu da blackjack. Le dimensioni delle carte seguono lo spazio disponibile. */
-body{height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;color:#fff;background:#1b4a8a;--c:clamp(44px,min(10.6dvh,16vw),124px)}
-header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#123a70}
+body{height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;color:#fff;--luce:#3474c4;--panno:#1d4f93;--ombra:#0f3264;background-color:#1b4a8a;--c:clamp(44px,min(10.6dvh,16vw),124px)}
+header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#0d2b55e6;box-shadow:0 1px 0 #ffffff14,0 6px 18px #0003;position:relative;z-index:2}
 header a{color:#fff;font-weight:500;padding:10px 4px}
-header button{min-height:40px;background:#2a5da3;color:#fff;padding:0 13px}
-header button:hover{background:#3a70ba}
+header button{min-height:40px;background:#ffffff1c;color:#fff;padding:0 13px;box-shadow:inset 0 0 0 1px #ffffff26}
+header button:hover{background:#ffffff30}
 .sp{flex:1}
 #live{font-size:14px;color:#c9dbf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#8aa4c8;margin-right:7px}
@@ -18,7 +18,10 @@ header button:hover{background:#3a70ba}
 .tot{position:absolute;right:-12px;top:-11px;z-index:1;min-width:31px;padding:3px 7px;border-radius:99px;background:var(--inchiostro);color:#fff;font-weight:700;font-size:15px;line-height:1.3;text-align:center}
 .vuota{width:var(--c);height:calc(var(--c)*1.42);border:2px dashed #ffffff55;border-radius:calc(var(--c)*.11)}
 .arco{width:min(560px,96%);flex:none;margin:-2px 0 -22px}
-.arco text{font:400 25px var(--slab);fill:#ffffff3d;letter-spacing:.03em}
+.arco text{font:400 21px var(--slab);fill:#ffffff40;letter-spacing:.04em}
+.arco path{stroke:#ffffff1f;stroke-width:1.5;stroke-dasharray:2 7;stroke-linecap:round}
+.etichetta{font:700 12px/1 Rubik,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#ffffff8c;text-align:center;margin-bottom:8px}
+#banco{display:grid;justify-items:center;padding:10px 26px 14px;border-radius:0 0 50% 50%/0 0 34px 34px;background:radial-gradient(90% 100% at 50% 0%,#ffffff12,#0000 70%)}
 #msg{font:400 clamp(19px,3.1dvh,30px)/1.2 var(--slab);text-align:center;text-wrap:balance;min-height:1.2em}
 #msg.io{background:var(--giallo);color:var(--inchiostro);padding:5px 16px;border-radius:5px}
 #posti{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 22px;--c:clamp(28px,min(6.6dvh,9.6vw),78px);width:100%}
@@ -29,9 +32,11 @@ header button:hover{background:#3a70ba}
 #mio .mani:has(>:nth-child(2)){--c:clamp(38px,min(8.4dvh,12.5vw),100px)}
 #mio .mani:has(>:nth-child(3)){--c:clamp(32px,min(6.6dvh,9.6vw),80px)}
 .blocco{display:grid;justify-items:center;gap:5px}
-.targa{display:flex;gap:8px;align-items:baseline;max-width:100%;padding:3px 11px;border-radius:99px;background:#123a70;font-size:14px;white-space:nowrap}
+.targa{display:flex;gap:8px;align-items:center;max-width:100%;padding:3px 11px;border-radius:99px;background:#0d2b55d9;box-shadow:inset 0 0 0 1px #ffffff1f,0 2px 6px #0003;font-size:14px;white-space:nowrap}
+.targa span{color:#c9dbf3;font-variant-numeric:tabular-nums}.turno .targa span{color:inherit}
 .targa b{overflow:hidden;text-overflow:ellipsis;max-width:9em}
-.turno .targa{background:var(--giallo);color:var(--inchiostro)}
+.turno .targa{background:var(--giallo);color:var(--inchiostro);box-shadow:0 0 0 4px #ffe14d40,0 2px 6px #0003}
+.turno .ini{background:#17204622}
 .assente{opacity:.5}
 .att .carta{box-shadow:0 0 0 3px var(--giallo),0 3px 7px #0005}
 .sotto{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;min-height:24px}
@@ -39,18 +44,20 @@ header button:hover{background:#3a70ba}
 .esito.su{background:#fff;color:#0d6b3a}
 .gett{--g:22px;display:inline-grid;place-items:center;width:var(--g);height:var(--g);border-radius:50%;background:var(--f);border:calc(var(--g)*.13) dashed #fff;box-shadow:0 0 0 1px #0003,0 2px 3px #0004;color:#fff;flex:none}
 .f10{--f:#3477c9}.f50{--f:#cf2430}.f100{--f:#1d2547}.f500{--f:#7a3aa8}
-#mio .targa{font-size:16px;padding:4px 14px}
+#mio .targa{font-size:16px;padding:5px 15px}
+#mio{position:relative;padding:12px 18px 4px;border-radius:50% 50% 0 0/40px 40px 0 0;background:radial-gradient(80% 100% at 50% 100%,#ffffff14,#0000 70%)}
 
-#comandi{background:#123a70;padding:0 12px max(12px,env(safe-area-inset-bottom))}
+#comandi{background:#0d2b55f0;box-shadow:0 -1px 0 #ffffff14,0 -6px 18px #0003;padding:0 12px max(12px,env(safe-area-inset-bottom))}
 #tempo{height:5px;margin:0 -12px 10px;background:#0c2b55}
 #tempo i{display:block;height:100%;width:0;background:#8fb5e6;transform-origin:left}
 #tempo.io i{background:var(--giallo)}
 #azioni{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;min-height:58px;max-width:760px;margin:0 auto}
 #azioni p{font-size:16px;text-align:center}
-#azioni>button{min-height:56px;flex:1 1 118px;max-width:230px;font-size:17px;font-weight:700;background:#fff;color:var(--inchiostro)}
+#azioni>button{min-height:56px;flex:1 1 118px;max-width:230px;font-size:17px;font-weight:700;background:#fff;color:var(--inchiostro);box-shadow:0 3px 0 #0003;transition:transform .08s}
+#azioni>button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0003}
 #azioni>button:hover{background:#dce8f7}
 #azioni>button.forte{background:var(--giallo)}#azioni>button.forte:hover{background:#ffec8a}
-#azioni>button.lieve{flex:0 1 auto;background:#2a5da3;color:#fff}
+#azioni>button.lieve{flex:0 1 auto;background:#ffffff1c;color:#fff;box-shadow:inset 0 0 0 1px #ffffff2e}
 .chips{display:flex;gap:9px}
 .chips button{padding:0;min-height:0;background:none;border-radius:50%}
 .chips .gett{--g:54px;font-size:15px;font-weight:700}
@@ -60,11 +67,11 @@ header button:hover{background:#3a70ba}
 dialog ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 dialog .nota{font-size:14px;color:var(--tenue)}
 /* telefono piccolo in verticale: meno spazio sprecato */
-@media(max-height:700px) and (orientation:portrait){.arco{display:none}#posti{--c:clamp(26px,min(5.2dvh,8.6vw),60px);gap:6px 14px}#tavolo{justify-content:space-between;padding-top:8px}}
+@media(max-height:700px) and (orientation:portrait){.arco{display:none}#banco{padding-block:4px 6px}#mio{padding-top:6px}.etichetta{margin-bottom:4px}#posti{--c:clamp(26px,min(5.2dvh,8.6vw),60px);gap:6px 14px}#tavolo{justify-content:space-between;padding-top:8px}}
 @media(max-width:430px){#live{font-size:0}#live::before{margin:0;width:12px;height:12px}.chips{width:100%;justify-content:space-between}.chips .gett{--g:58px}}
 /* telefono di lato: banco a sinistra, giocatori a destra */
 @media(max-height:480px) and (orientation:landscape){
- body{--c:clamp(44px,15dvh,64px)}header{padding-block:4px}.arco{display:none}
+ body{--c:clamp(44px,15dvh,64px)}header{padding-block:4px}.arco,.etichetta{display:none}#mio,#banco{padding:0;background:none}
  #tavolo{display:grid;grid-template-columns:minmax(150px,1fr) 1.4fr minmax(150px,1fr);grid-template-rows:1fr auto;place-items:center;gap:4px 12px;padding-top:14px}
  #msg{grid-area:2/1;font-size:18px}#banco{grid-area:1/1}#posti{grid-area:1/2/3/3;--c:28px;gap:8px 14px}#mio{grid-area:1/3/3/4}
  #tempo{margin-bottom:6px}#comandi{padding-bottom:6px}#azioni{min-height:48px}#azioni>button{min-height:46px}.chips .gett{--g:44px;font-size:13px}.chips{width:auto}

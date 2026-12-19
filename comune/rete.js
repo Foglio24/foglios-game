@@ -39,6 +39,33 @@ async function tieniSveglio() {
   try { if (navigator.wakeLock && !sveglio) { sveglio = await navigator.wakeLock.request('screen'); sveglio.addEventListener('release', () => { sveglio = null }) } } catch { /* non permesso */ }
 }
 
+/* ---------- partite abbandonate ---------- */
+// Nessun server conserva le partite: vivono solo nella memoria del dispositivo che le ha create.
+// Finché la sua pagina è aperta, ogni 30 secondi annota «c'è qualcuno». Se quell'annotazione ha più
+// di 5 minuti, la partita è rimasta vuota e si cancella appena si apre la home o il gioco.
+export const SCADE = 5 * 60000;
+const VIVO = 'fg-vivo-';
+export const segnaVivo = codice => scrivi(localStorage, VIVO + codice, Date.now());
+// senza annotazione la partita è di prima di questa regola: è comunque vecchia
+export const scaduta = codice => !(Date.now() - (leggi(localStorage, VIVO + codice) || 0) < SCADE);
+export function dimentica(codice) {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('fg-') && (k.endsWith('-' + codice) || localStorage.getItem(k) === codice)) localStorage.removeItem(k);
+  } catch { /* memoria bloccata */ }
+}
+// Cancella tutte le partite di questo dispositivo vuote da più di 5 minuti; torna i codici cancellati.
+export function pulisciVecchie() {
+  const via = [];
+  try {
+    for (const k of Object.keys(localStorage)) {
+      const m = /^fg-(?:bj|pk)-([A-Z]{7})$/.exec(k);
+      if (m && scaduta(m[1])) { dimentica(m[1]); via.push(m[1]) }
+    }
+    for (const k of Object.keys(localStorage)) if (k.startsWith(VIVO) && scaduta(k.slice(VIVO.length))) localStorage.removeItem(k);
+  } catch { /* memoria bloccata */ }
+  return via;
+}
+
 /* ---------- chiavi ---------- */
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 export async function creaIdentita() {
@@ -150,22 +177,34 @@ function apriRete({ gioco, codice, io, chi, suCollegato, suMessaggio, suErrore }
 /* ---------- il banco ---------- */
 // suPronto() quando il tavolo è aperto; suMessaggio(pid, d) con d.t 'entra' o le azioni del gioco;
 // suVia(pid) quando uno esce o sparisce; statoPer(pid) ciò che quel giocatore può vedere;
-// suStato(k, testo) con k 'wait' | 'on' | 'off'.
-export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia, statoPer, suStato }) {
+// suStato(k, testo) con k 'wait' | 'on' | 'off'; suAvviso(testo) per chi entra e chi esce.
+export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia, statoPer, suStato, suAvviso = () => {} }) {
   const hid = crypto.randomUUID(), gente = new Map(), blocco = new AbortController();
   let r = null, pronto = false, ferma = () => {}, giro = 0;
+  // Gli avvisi viaggiano dentro lo stato, che si rimanda di continuo: un messaggio a parte si
+  // potrebbe perdere. Chi esce viene annunciato dopo qualche secondo, perché chi ricarica la
+  // pagina esce e rientra subito; dopo una ripresa del tavolo tutti rientrano e non si annuncia.
+  const avvisi = [], uscite = new Map();
+  let nAvv = 0, quieto = nuovo ? 0 : Infinity;
+  const avvisa = testo => {
+    avvisi.push({ n: nAvv = Math.max(nAvv + 1, Date.now()), testo }); if (avvisi.length > 8) avvisi.shift();
+    suAvviso(testo); diffondi();
+  };
   const chiave = 'fg-chiave-' + codice;
   const identita = async () => { let k = leggi(localStorage, chiave); if (!k) { k = await creaIdentita(); scrivi(localStorage, chiave, k) } return apriIdentita(k) };
   const scrividi = (pid, m) => { const g = gente.get(pid); if (g) r.manda(pid, g.pub, m) };
-  const diffondi = () => { if (pronto) for (const [pid, g] of gente) if (g.dentro) scrividi(pid, { t: 'stato', ...statoPer(pid) }) };
+  const diffondi = () => { if (pronto) for (const [pid, g] of gente) if (g.dentro) scrividi(pid, { t: 'stato', ...statoPer(pid), avvisi }) };
   const controlla = () => {
     if (r.online()) { if (pronto) suStato('on', '') }
     else if (r.at || navigator.onLine === false || Date.now() - r.da > 12000) suStato('off', 'Questo dispositivo non è collegato: gli altri non vedono il tavolo. Controlla internet, intanto riprovo da solo.');
   };
-  const esce = pid => { const g = gente.get(pid); gente.delete(pid); if (g?.dentro) suVia(pid) };
+  const esce = pid => {
+    const g = gente.get(pid); gente.delete(pid); if (!g?.dentro) return;
+    suVia(pid); if (Date.now() > quieto) uscite.set(pid, { nome: g.nome, quando: Date.now() });
+  };
   const avvia = () => {
     suStato('wait', '');
-    const via = () => { pronto = true; tieniSveglio(); controlla(); suPronto() };
+    const via = () => { pronto = true; segnaVivo(codice); if (!nuovo) quieto = Date.now() + 15000; tieniSveglio(); controlla(); suPronto() };
     r = apriRete({
       gioco, codice, io: identita(), chi: 'host', suErrore: e => suStato('off', 'Collegamento non riuscito: ' + e + '.'),
       suCollegato: () => {
@@ -185,7 +224,14 @@ export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia,
         }
         if (!pronto) return;
         const g = gente.get(pid);
-        if (d.t === 'entra') { gente.set(pid, { pub, cid: d.cid, visto: Date.now(), dentro: true }); suMessaggio(pid, { t: 'entra', nome: pulisci(d.nome) }); return }
+        if (d.t === 'entra') {
+          const nome = pulisci(d.nome), era = g?.dentro;
+          gente.set(pid, { pub, cid: d.cid, visto: Date.now(), dentro: true, nome });
+          suMessaggio(pid, { t: 'entra', nome });
+          if (uscite.has(pid)) uscite.delete(pid); // era solo una ricarica della pagina
+          else if (!era && Date.now() > quieto) avvisa(`Entra ${nome}`);
+          return;
+        }
         if (d.t === 'via') { if (g?.cid === d.cid) esce(pid); return }
         if (!g || g.cid !== d.cid) { r.manda(pid, pub, { t: 'chi' }); return } // ci eravamo persi: si ripresenti
         g.visto = Date.now();
@@ -195,7 +241,9 @@ export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia,
     ferma = battito(2000, () => {
       controlla();
       for (const [pid, g] of gente) if (Date.now() - g.visto > 30000) esce(pid);
+      for (const [pid, u] of uscite) if (Date.now() - u.quando > 8000) { uscite.delete(pid); avvisa(`Esce ${u.nome}`) }
       if (++giro % 4 === 0) diffondi();
+      if (giro % 15 === 0) segnaVivo(codice);
     });
   };
   if (!navigator.locks) avvia();
@@ -217,9 +265,16 @@ export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia,
 export const pulisci = n => String(n || '').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20) || 'Senza nome';
 
 /* ---------- chi si siede ---------- */
-export function entraTavolo({ gioco, codice, nome, suMessaggio, suStato }) {
+export function entraTavolo({ gioco, codice, nome, suMessaggio, suStato, suAvviso = () => {} }) {
   const cid = crypto.randomUUID(), io = miaIdentita();
-  let banco = null, sentito = 0, saluto = null, ferma = () => {};
+  let banco = null, sentito = 0, saluto = null, ferma = () => {}, letto = null;
+  // al primo stato gli avvisi vecchi si danno per letti
+  const avvisi = a => {
+    if (!Array.isArray(a)) return;
+    const ultimo = a.reduce((n, x) => Math.max(n, +x.n || 0), 0);
+    if (letto !== null) for (const x of a) if (x.n > letto && typeof x.testo === 'string') suAvviso(x.testo.slice(0, 60));
+    letto = Math.max(letto || 0, ultimo);
+  };
   const ciao = () => { if (r.io) r.manda('host', null, { t: 'ciao', pub: hex(r.io.pub) }) };
   const invia = m => {
     if (!banco) return ciao();
@@ -235,7 +290,7 @@ export function entraTavolo({ gioco, codice, nome, suMessaggio, suStato }) {
       if (!banco) banco = pub; else if (hex(banco) !== hex(pub)) return; // un solo banco per volta
       if (d.t === 'chi') return entra();
       if (d.t !== 'stato') return;
-      sentito = Date.now(); suStato('on', ''); suMessaggio(d);
+      sentito = Date.now(); suStato('on', ''); avvisi(d.avvisi); suMessaggio(d);
     }
   });
   ferma = battito(4000, () => {
