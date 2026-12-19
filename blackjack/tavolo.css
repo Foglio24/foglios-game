@@ -68,6 +68,8 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 dialog .nota{font-size:14px;color:var(--tenue)}
 /* telefono piccolo in verticale: meno spazio sprecato */
 @media(max-height:700px) and (orientation:portrait){.arco{display:none}#banco{padding-block:4px 6px}#mio{padding-top:6px}.etichetta{margin-bottom:4px}#posti{--c:clamp(26px,min(5.2dvh,8.6vw),60px);gap:6px 14px}#tavolo{justify-content:space-between;padding-top:8px}}
+/* telefono con il tavolo affollato: via le decorazioni, restano le carte */
+@media(max-width:600px){#tavolo:has(#posti>.posto:nth-child(4)) :is(.arco,.etichetta){display:none}#tavolo:has(#posti>.posto:nth-child(4)) #banco{padding-block:2px}#tavolo:has(#posti>.posto:nth-child(4)) #mio{padding-top:4px}#tavolo:has(#posti>.posto:nth-child(4)){gap:4px}}
 @media(max-width:430px){#live{font-size:0}#live::before{margin:0;width:12px;height:12px}.chips{width:100%;justify-content:space-between}.chips .gett{--g:58px}}
 /* telefono di lato: banco a sinistra, giocatori a destra */
 @media(max-height:480px) and (orientation:landscape){
