@@ -1,0 +1,32 @@
+/* Foglio's Game: il foglio a quadretti su cui si segnano i punti.
+   Carta, righe azzurre, margine rosso, penna blu. L'evidenziatore giallo segna solo ciò che tocca a te. */
+:root{--carta:#f5f9fc;--righe:#cfdfeb;--margine:#e0505a;--penna:#1f3a93;--inchiostro:#172046;--tenue:#51608a;--giallo:#ffe14d;--bianco:#fff;
+ --slab:"Alfa Slab One",Georgia,serif;--q:24px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font:16px/1.5 Rubik,system-ui,sans-serif;color:var(--inchiostro);overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h2{font:400 24px/1.15 var(--slab)}
+button,input{font:500 16px/1.2 Rubik,system-ui,sans-serif;color:inherit}
+button{border:0;border-radius:10px;min-height:46px;padding:0 16px;cursor:pointer;background:#dfe9f5;color:var(--penna)}
+button:hover{background:#cfdef0}
+button.pieno{background:var(--penna);color:#fff;font-weight:700}
+button.pieno:hover{background:#2a4bb8}
+button:disabled{opacity:.4;cursor:default}
+:is(button,input,a,summary):focus-visible{outline:3px solid var(--giallo);outline-offset:2px;box-shadow:0 0 0 2px var(--inchiostro)}
+input[type=text]{min-height:48px;width:100%;border:2px solid var(--penna);border-radius:10px;background:#fff;padding:0 14px}
+input::placeholder{color:#7d8ab0}
+.quadretti{background:linear-gradient(var(--righe) 1px,#0000 1px) 0 -1px/var(--q) var(--q),linear-gradient(90deg,var(--righe) 1px,#0000 1px) -1px 0/var(--q) var(--q),var(--carta)}
+.errore{background:var(--giallo);border-radius:8px;padding:8px 12px;font-size:15px}
+dialog{border:0;border-radius:14px;padding:22px;color:var(--inchiostro);background:var(--carta);width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto}
+dialog::backdrop{background:#07142ecc}
+dialog form,dialog .pila{display:grid;gap:12px}
+.codice{font:400 1em var(--slab);letter-spacing:.08em}
+
+/* carte: il dorso è un foglio a quadretti con il suo margine rosso */
+.carta{--w:var(--c,54px);width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.11);background:#fff;color:var(--inchiostro);position:relative;flex:none;box-shadow:0 0 0 1px #17204633,0 3px 7px #0005;font:700 calc(var(--w)*.42)/1 Rubik,system-ui,sans-serif}
+.carta.r{color:#cf2430}
+.carta b{position:absolute;left:9%;top:7%;font-weight:700;letter-spacing:-.06em}
+.carta i{position:absolute;left:8%;bottom:7%;font-style:normal;font-size:1.12em}
+.carta.dorso{--q:calc(var(--w)/7);border:calc(var(--w)*.06) solid #fff;background:linear-gradient(90deg,#0000 22%,var(--margine) 22% 26%,#0000 26%),linear-gradient(#9fbcd6 1px,#0000 1px) 0 0/var(--q) var(--q),linear-gradient(90deg,#9fbcd6 1px,#0000 1px) 0 0/var(--q) var(--q),#e6f0f8}
