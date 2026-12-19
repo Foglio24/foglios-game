@@ -2,6 +2,7 @@
 // Ogni gioco porta il suo motore (M) e disegna da sé solo la partita vera e propria.
 import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica } from './rete.js?v=3';
 import { avviso, partitaChiusa } from './ui.js?v=3';
+import { tastoSchermo } from './schermo.js?v=2';
 
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -155,6 +156,7 @@ export function avviaTavolo(cfg) {
   const link = location.href.split('#')[0] + '#gioca-' + codice;
   function invita() { if (!$('dInvita').open) $('dInvita').showModal() }
   $('bInvita').onclick = invita;
+  tastoSchermo($('bSchermo'));
   for (const id of ['qr', 'qrSala']) try { new QRCode($(id), { text: link, width: 440, height: 440, colorDark: '#2b1d14', colorLight: '#ffffff' }) } catch { $(id).hidden = true }
   const copia = async b => {
     try { await navigator.clipboard.writeText(link); b.textContent = 'Link copiato' } catch { prompt('Copia il link:', link) }
