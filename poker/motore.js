@@ -166,14 +166,14 @@ function chiudi(T, t) {
   const vivi = T.posti.map((p, i) => i).filter(i => inMano(T.posti[i])), senzaShow = vivi.length === 1;
   const forza = {}; if (!senzaShow) for (const i of vivi) { forza[i] = migliore([...T.posti[i].carte, ...T.tavola]); T.posti[i].mostra = true }
   const livelli = [...new Set(T.posti.map(p => p.inv).filter(x => x > 0))].sort((a, b) => a - b);
-  const piatti = [], vinto = {};
+  const piatti = [], vinto = {}; let resto = null;
   let prima = 0;
   for (const l of livelli) {
     const tot = T.posti.reduce((s, p) => s + Math.min(p.inv, l) - Math.min(p.inv, prima), 0);
     let chi = vivi.filter(i => T.posti[i].inv >= l); if (!chi.length) chi = vivi;
     prima = l;
     // la parte che nessun altro ha pareggiato torna a chi l'ha puntata: non è una vincita
-    if (chi.length === 1 && T.posti.filter(p => p.inv >= l).length === 1) { conto(T, T.posti[chi[0]].pid).fiches += tot; continue }
+    if (chi.length === 1 && T.posti[chi[0]].inv >= l && T.posti.filter(p => p.inv >= l).length === 1) { conto(T, T.posti[chi[0]].pid).fiches += tot; resto = { p: T.posti[chi[0]], tot }; continue }
     let top = chi;
     if (!senzaShow) { const r = chi.reduce((m, i) => confronta(forza[i], m) > 0 ? forza[i] : m, forza[chi[0]]); top = chi.filter(i => !confronta(forza[i], r)) }
     // le fiches che non si dividono vanno al primo vincitore dopo il bottone
@@ -184,6 +184,7 @@ function chiudi(T, t) {
     const ultimo = piatti[piatti.length - 1];
     if (ultimo && ultimo.vince.join() === top.join()) ultimo.tot += tot; else piatti.push({ tot, vince: top, mano: senzaShow ? '' : nome(forza[top[0]]) });
   }
+  if (resto) { resto.p.inv -= resto.tot; resto.p.puntata = Math.min(resto.p.puntata, resto.p.inv) } // il piatto mostrato è quello vinto davvero
   T.esito = { piatti, vinto, forza: Object.fromEntries(Object.entries(forza).map(([i, r]) => [i, nome(r)])) };
   for (const p of T.posti) { const c = conto(T, p.pid); if (p.inv && !c.fiches) c.zero = T.mano } // per la classifica
   T.fase = 'esito'; T.scade = t + TEMPI.esito; T.giro++;

@@ -1,44 +1,94 @@
-/* Texas Hold'em: gli altri in alto, la tavola in un ovale di panno al centro, le tue carte in basso. */
-#tavolo{grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:12px 12px 8px;overflow:auto;overflow-x:clip}
-.mano{display:flex;align-items:flex-end;justify-content:center;position:relative;min-height:calc(var(--c)*1.42)}
-.mano .carta+.carta,.mano .vuota+.vuota{margin-left:calc(var(--c)*-.3)}
-/* l'ovale con il bordo di legno */
-#centro{display:grid;justify-items:center;gap:8px;padding:14px clamp(16px,4vw,44px) 16px;border-radius:999px;width:min(740px,100%);--c:clamp(40px,min(9dvh,15vw),98px);
- background:radial-gradient(closest-side,#ffffff10,#0000 85%),#0000002e;box-shadow:inset 0 0 0 5px var(--woodedge),inset 0 0 0 8px #0000004d,0 6px 18px #0004}
-#centro .mano .carta+.carta,#centro .mano .vuota+.vuota{margin-left:calc(var(--c)*.1)}
-.bui{font-size:13px;font-weight:700;color:var(--goldink);background:var(--gold);border-radius:99px;padding:3px 12px;font-variant-numeric:tabular-nums}
-.bui:empty{display:none}
-.piatto{font-size:15px;color:var(--soft);min-height:1.4em}
-.piatto b{font:400 21px var(--slab);color:var(--ink);margin-left:4px}
-#altri{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 18px;--c:clamp(26px,min(5.6dvh,8.8vw),62px);width:100%}
-#altri:empty,#mio:empty{display:none}
-.posto{display:grid;justify-items:center;gap:5px;transition:opacity .3s}
-.posto.spento .mano{opacity:.35}
-.vince .targa{box-shadow:0 0 0 3px #59d38c,0 2px 0 #0003}
-.segno{font:700 10px/1 Rubik,system-ui,sans-serif;padding:3px 5px;border-radius:5px;background:#ffffff24;letter-spacing:.04em}
-.segno.d{background:var(--paper);color:var(--brown);border-radius:50%;width:19px;height:19px;display:inline-grid;place-items:center;padding:0}
-.turno .segno:not(.d){background:#0002}
-.sotto{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:700;min-height:24px}
-.punt{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+/* Texas Hold'em: un tavolo vero visto dall'alto. Il primo dopo di te siede alla tua sinistra, l'ultimo
+   alla tua destra, gli altri di fronte: il gioco gira in senso orario. Tu sei in basso. */
+#tavolo{--posto:clamp(68px,20vw,124px);--v:36px;grid-row:3;position:relative;isolation:isolate;display:grid;gap:6px 8px;padding:8px 12px 6px;overflow:auto;overflow-x:clip;justify-items:center;align-items:center;align-content:space-evenly;
+ grid-template:"fila fila fila" auto "sx cassa dx" auto "carte carte carte" auto "msg msg msg" auto "mio mio mio" auto/var(--posto) minmax(0,1fr) var(--posto)}
+#altri,#centro{display:contents}
+/* il panno ovale con il bordo di legno passa sotto i posti */
+#tavolo::before{content:"";z-index:-1;grid-area:1/1/5/4;position:absolute;inset:44px 14px -10px;border-radius:min(24vw,170px);background:radial-gradient(closest-side,#ffffff14,#0000 90%),#0000002e;box-shadow:inset 0 0 0 5px var(--woodedge),inset 0 0 0 8px #0000004d,0 6px 18px #0004}
+.mano{display:flex;align-items:flex-end;justify-content:center;position:relative}
+.fila{grid-area:fila;display:flex;justify-content:center;gap:6px;width:100%}
+.fila:empty{display:none}
+.fila .posto{flex:0 1 var(--posto)}
+.sx{grid-area:sx}.dx{grid-area:dx}
+.cassa{grid-area:cassa;display:grid;justify-items:center;gap:6px;text-align:center}
+#carte{grid-area:carte;gap:calc(var(--c)*.1);--c:clamp(40px,min(9dvh,14.5vw),92px);min-height:calc(var(--c)*1.42)}
+#msg{grid-area:msg}
+.bui{font-size:13px;line-height:1.3;font-weight:700;color:var(--goldink);background:var(--gold);border-radius:12px;padding:3px 10px;font-variant-numeric:tabular-nums;text-wrap:balance}
+.bui:empty,.piatto:empty{display:none}
+.piatto{font-size:14px;line-height:1.1;color:var(--soft)}
+.piatto b{display:block;font:400 clamp(26px,4.4dvh,36px)/1.1 var(--slab);color:var(--ink)}
+/* un posto: volto (o carte scoperte), nome, fiches; sotto, cosa ha fatto e quanto ha puntato */
+.posto{position:relative;display:grid;justify-items:center;gap:3px;width:100%;transition:opacity .3s}
+.scheda{position:relative;display:grid;justify-items:center;width:100%;padding:5px 5px 6px;border-radius:14px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff1f,0 3px 0 #0004;font-size:13px;line-height:1.25}
+.testa{position:relative;display:grid;place-items:center;height:44px;--c:29px}
+.testa>.mano{gap:3px}
+.testa .mano:not(.coperte) .carta{font-size:calc(var(--w)*.5)}.testa .mano:not(.coperte) .carta::after{font-size:1.1em}.testa .mano:not(.coperte) .carta i{display:none}
+.coperte{position:absolute!important;left:calc(100% - 13px);bottom:0;--c:15px}
+.coperte .carta+.carta{margin-left:-8px;transform:rotate(12deg)}
+.spento .scheda{background:#0000;box-shadow:inset 0 0 0 1px #ffffff2e}
+.spento .scheda>*{opacity:.5}
+.turno .scheda{background:var(--gold);color:var(--goldink);box-shadow:0 0 0 4px #f7b92f59,0 3px 0 #a3700f}.turno .soldi{color:inherit}
+.vince .scheda{box-shadow:0 0 0 3px #59d38c,0 3px 0 #0004}
+.segni{position:absolute;left:-4px;top:-5px;display:grid;gap:2px;justify-items:center}
+.segno{font:700 10px/1 Rubik,system-ui,sans-serif;padding:3px 4px;border-radius:5px;background:var(--line);color:var(--ink);letter-spacing:.02em;box-shadow:0 1px 3px #0006}
+.segno.d{background:var(--paper);color:var(--brown);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;padding:0;font-size:12px}
+.sotto{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px 5px;font-size:12px;line-height:1.3;font-weight:700;min-height:19px;text-align:center}
+.sotto .gett{--g:15px}.sotto .punt{gap:3px}
+.esito{padding:1px 7px}#altri .esito{white-space:normal;text-wrap:balance;line-height:1.15;padding:2px 6px}
 .esito.allin{background:var(--gold);color:var(--goldink)}
-#mio{display:grid;justify-items:center;gap:5px;--c:clamp(56px,min(12.5dvh,21vw),128px)}
-#mio .mano .carta+.carta{margin-left:calc(var(--c)*-.16)}
+/* tu: carte grandi a sinistra, il resto accanto */
+#mio{grid-area:mio;z-index:1;--c:clamp(54px,min(11.5dvh,20vw),124px)}
+#mio:empty{display:none}
+#mio .posto{grid-template-columns:auto minmax(0,auto);grid-template-rows:1fr 1fr;gap:4px 18px;align-items:end;justify-items:start}
+#mio .mano{grid-row:1/3;align-self:center;padding:4px 0 6px}
+#mio .mano .carta+.carta,#mio .mano .vuota+.vuota{margin-left:calc(var(--c)*-.16)}
 #mio .mano .carta:first-child{transform:rotate(-5deg)}#mio .mano .carta:nth-child(2){transform:rotate(5deg) translateY(3px)}
-#mio .targa{font-size:16px;padding:4px 15px 4px 5px}
+#mio .scheda{grid-template-columns:auto auto;gap:0 8px;padding:5px 16px 5px 7px;justify-items:start;align-items:center;font-size:16px;width:auto}
+#mio .volto{grid-row:1/3}#mio .soldi{font-size:15px}
+#mio .segni{position:static;grid-area:1/3/3/4;grid-auto-flow:row}
+#mio .sotto{align-self:start;justify-content:flex-start;font-size:15px;min-height:24px}#mio .sotto .gett{--g:20px}
 /* fine partita: la classifica su un cartoncino */
 .podio{background:var(--paper);color:var(--brown);border-radius:16px;padding:16px 22px;display:grid;gap:8px;min-width:min(340px,100%);box-shadow:0 5px 0 var(--paper2)}
 .podio h2{color:var(--redink);text-align:center}
-.podio ol{margin:0;padding-left:26px;display:grid;gap:4px}
+.podio ol{margin:0;padding-left:28px;display:grid;gap:8px}
+.podio li .ini{width:28px;height:28px;font-size:14px;margin-right:9px;vertical-align:middle}
 .podio li::marker{font-family:var(--slab);color:var(--red)}
-.podio span{float:right;font-variant-numeric:tabular-nums;margin-left:16px}
+.podio span{float:right;line-height:28px;font-variant-numeric:tabular-nums;margin-left:16px}
 .rapidi{display:flex;gap:8px;width:100%}
 .rapidi button{flex:1;min-height:40px;padding:0 6px;font-size:14px}
 .rapidi button.su{background:var(--paper);color:var(--brown)}
 #quanto{width:100%;accent-color:var(--gold);height:30px}
-@media(max-width:430px){#altri{gap:8px 12px}.targa b{max-width:6em}}
-@media(max-height:700px) and (orientation:portrait){#altri{--c:clamp(24px,min(4.6dvh,8vw),52px)}#centro{padding-block:8px 10px}#tavolo{justify-content:space-between;padding-top:8px}}
+#tavolo.finita{grid-template:"msg" auto "carte" auto/1fr;gap:20px;align-content:center}
+.finita::before,.finita #altri,.finita #mio,.finita .cassa{display:none!important}.finita #centro{display:contents!important}.finita #msg{grid-area:msg!important}.finita #carte{grid-area:carte!important;width:100%}
+/* telefono, mentre scegli quanto puntare: il pannello è più alto e la tavola gli fa posto */
+@media(max-width:699px) and (orientation:portrait){.rilancia #msg,.rilancia #aiuto{display:none}.rilancia #tavolo{gap:4px 8px}.rilancia #carte{--c:clamp(34px,7.4dvh,58px)}.rilancia #mio{--c:clamp(42px,9dvh,72px)}.rilancia #tavolo::before{grid-row:1/4}}
+@media(max-height:620px) and (orientation:portrait){.rilancia #azioni{gap:5px 8px}.rilancia .rapidi button{min-height:34px}.rilancia #quanto{height:22px;margin:0}.rilancia #azioni>button{min-height:46px}.rilancia #tempo{margin-bottom:6px}}
+/* tavolo pieno: cinque posti di fronte, più stretti */
+@media(max-width:430px){#tavolo{padding-inline:8px}[data-altri="7"] .fila{gap:4px}[data-altri="7"] .scheda{padding-inline:3px}[data-altri="7"] .testa{--c:27px}}
+@media(max-width:699px){.msg{font-size:17px;padding:5px 14px}}
+@media(max-height:620px) and (orientation:portrait){
+ #tavolo{--v:28px;gap:3px 6px;padding-block:6px 2px}.testa,[data-altri="7"] .testa{height:34px;--c:23px}.scheda{padding-block:3px 4px;line-height:1.2}.msg{font-size:15px;padding:3px 12px}.bui{font-size:12px;padding:2px 8px}.piatto b{font-size:22px}.sotto{font-size:11px;min-height:17px}
+ #carte{--c:clamp(34px,min(7.6dvh,13vw),56px)}#mio{--c:clamp(44px,9.4dvh,64px)}#mio .mano{padding:2px 0 4px}#mio .scheda{padding-block:3px}#mio .sotto{min-height:20px}
+ #altri .esito{padding-block:1px;line-height:1.1}
+}
+/* schermo grande: la tavola sta tutta in mezzo, tra i giocatori */
+@media(min-width:700px) and (min-height:481px){
+ #tavolo{--v:46px;--posto:clamp(104px,12vw,150px);max-width:1180px;width:100%;margin:0 auto;gap:12px 24px;padding-top:14px;grid-template:"fila fila fila" auto "sx centro dx" auto "mio mio mio" auto/var(--posto) minmax(0,1fr) var(--posto)}
+ #tavolo::before{grid-area:1/1/3/4;inset:62px 40px -24px;border-radius:999px}
+ #centro{grid-area:centro;display:grid;justify-items:center;gap:12px;z-index:1}
+ .fila{gap:clamp(8px,2vw,28px)}.cassa{grid-area:auto;gap:8px}#carte,#msg{grid-area:auto}
+ .scheda{font-size:15px;padding:8px}.testa{height:58px;--c:39px}.coperte{--c:21px}.sotto{font-size:14px;min-height:22px}.sotto .gett{--g:18px}
+}
+@media(min-width:700px) and (min-height:481px) and (max-height:780px){
+ #tavolo{--v:36px;row-gap:6px;padding-top:10px}#tavolo::before{inset:50px 40px -16px}.testa{height:46px;--c:31px}.scheda{padding:5px 6px 6px}.coperte{--c:17px}#centro{gap:7px}#carte{--c:clamp(40px,8dvh,64px)}#mio{--c:clamp(50px,9.6dvh,76px)}.cassa{gap:4px}.piatto b{font-size:26px}
+}
+/* telefono di lato: gli altri a sinistra in ordine di giro, la tavola in mezzo, tu a destra */
 @media(max-height:480px) and (orientation:landscape){
- #tavolo{display:grid;grid-template-columns:1.1fr 1.3fr .9fr;place-items:center;gap:6px 10px;padding-top:8px}
- #altri{--c:24px;gap:6px 10px}#centro{--c:clamp(34px,13dvh,56px);padding:8px 10px}#mio{--c:clamp(46px,17dvh,72px)}.msg{font-size:15px}
+ #tavolo{--v:28px;gap:4px 14px;padding-top:6px;grid-template:"altri cassa mio" auto "altri carte mio" auto "altri msg mio" auto/minmax(0,1.25fr) minmax(0,1.15fr) minmax(0,.9fr)}
+ #tavolo::before{grid-area:1/2/4/3;inset:-4px -10px;border-radius:40px}
+ #altri{grid-area:altri;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.fila{display:contents}
+ #altri .posto{flex:0 0 calc(25% - 5px);max-width:92px;gap:1px}.testa,[data-altri="7"] .testa{height:31px;--c:21px}#altri .esito{padding-block:0;line-height:1.1}.coperte{--c:12px}.scheda{padding:2px 3px 3px;font-size:12px;line-height:1.15}.sotto{font-size:11px;min-height:14px}
+ #carte{--c:clamp(32px,12dvh,54px)}#mio{--c:clamp(42px,15dvh,66px)}.msg{font-size:14px;padding:3px 10px}.piatto b{display:inline;font-size:22px;margin-left:4px}.bui{font-size:12px}
+ #mio .posto{grid-template:auto auto auto/auto;justify-items:center;gap:3px}#mio .mano{grid-row:auto}#mio .scheda{font-size:14px}
  #tempo{margin-bottom:6px}#comandi{padding-bottom:6px}#azioni{min-height:48px}#azioni>button{min-height:46px}.rapidi button{min-height:34px}
 }

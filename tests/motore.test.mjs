@@ -75,3 +75,15 @@ test('mille tavoli a caso: fiches giuste, nessun blocco, nessun segreto fuori', 
     }
   }
 });
+
+test('chi resta senza fiches ricarica anche mentre gli altri giocano', () => {
+  const T = M.creaTavolo({}); M.siede(T, 'a', 'A'); M.siede(T, 'b', 'B'); M.inizia(T, 0);
+  T.conti.a.fiches = 0;
+  assert.ok(M.azione(T, 'b', { a: 'punta', n: 100 }, 0)); M.passo(T, 0); // b punta subito e si parte
+  assert.notEqual(T.fase, 'puntate');
+  assert.equal(M.vista(T, 'a', 0).puo.ricarica, true);
+  assert.equal(M.azione(T, 'b', { a: 'ricarica' }, 0), false); // b è in mano
+  assert.ok(M.azione(T, 'a', { a: 'ricarica' }, 0));
+  assert.equal(T.conti.a.fiches, T.imp.fiches);
+  assert.equal(M.azione(T, 'a', { a: 'ricarica' }, 0), false);
+});

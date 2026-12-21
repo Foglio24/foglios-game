@@ -45,3 +45,11 @@ test('mille mani a caso: le fiches non si creano e non si perdono', () => {
     for (const p of T.posti) assert.ok(T.conti[p.pid].fiches >= 0);
   }
 });
+
+test('la puntata che nessuno vede torna indietro e non conta nel piatto', () => {
+  const T = tavolo([1000, 1000]); const t = 2e9, k = () => T.giro, chi = () => T.posti[T.turno].pid;
+  const primo = chi(); P.azione(T, primo, { a: 'rilancia', n: 1000, k: k() }, t); P.azione(T, chi(), { a: 'lascia', k: k() }, t);
+  const v = P.vista(T, primo, t);
+  assert.equal(v.fase, 'esito'); assert.equal(v.piatto, 40); assert.equal(v.esito.piatti[0].tot, 40);
+  assert.equal(totale(T), 2000);
+});

@@ -1,5 +1,5 @@
-import { avviaTavolo, creaCarte, gettone, $, esc, n, iniziale } from '../comune/sala.js?v=6';
-import * as M from './motore.js?v=3';
+import { avviaTavolo, creaCarte, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=7';
+import * as M from './motore.js?v=4';
 
 const schema = [
   { k: 'fiches', t: 'Fiches per giocatore', scelte: [[500, '500'], [1000, '1.000'], [2000, '2.000'], [5000, '5.000']] },
@@ -23,21 +23,25 @@ const regole = `<li>Vince chi arriva più vicino a 21 del banco, senza superarlo
   <li><b>Assicurazione</b>: se il banco mostra un asso puoi puntare la metà. Se ha blackjack ti paga 2 a 1.</li><li>Le fiches sono finte e non valgono denaro.</li>`;
 
 const carte = creaCarte(110);
-let bozza = null, cambia = false, inviato = -1, manoVista = 0, toccava = false, v = null;
+let bozza = null, cambia = false, inviato = -1, manoVista = 0, toccava = false, v = null, tinte = [];
 const ctx = avviaTavolo({ gioco: 'blackjack', lettera: 'B', titolo: 'Blackjack', M, chiave: 'fg-bj-', ultimo: 'fg-ultimo-bj', minimo: 1, schema, riassunto, regole, disegna });
 
 const totale = m => m.stato === 'bj' ? 'BJ' : m.morbido && m.stato === 'gioca' ? `${m.tot - 10}/${m.tot}` : m.tot;
 const ESITI = { vince: m => `Vince ${n(m.netto)}`, bj: m => `Blackjack! +${n(m.netto)}`, pari: () => 'Pari', perde: m => `Perde ${n(-m.netto)}`, sballa: m => v.fase === 'esito' ? `Sballato, −${n(-m.netto || m.puntata)}` : 'Sballato' };
 const MOSSE = { carta: 'Carta', stai: 'Stai', raddoppia: 'Raddoppia', dividi: 'Dividi', no: 'No, grazie' };
 
+const senza = p => p.fiches + p.puntata < v.min; // non può più puntare
+const finita = () => v.fase === 'puntate' && !v.imp.ricarica && v.posti.length > 0 && v.posti.every(p => !p.puntata && senza(p));
 function posto(p, i) {
-  const turno = v.turno?.p === i, mani = p.mani.length ? p.mani.map((m, j) => {
+  const mio = i === v.io, turno = v.turno?.p === i, sceglie = v.fase === 'puntate' && !p.puntata;
+  const mani = p.mani.map((m, j) => {
     const e = m.esito || (m.stato === 'sballa' ? 'sballa' : '');
-    return `<div class="blocco${turno && v.turno.m === j ? ' att' : ''}"><div class="mano">${m.carte.map((c, k) => carte.carta(c, `${i}-${j}-${k}`)).join('')}<span class="tot">${totale(m)}</span></div>
-      <div class="sotto">${e ? `<span class="esito${m.netto > 0 ? ' su' : m.netto < 0 ? ' giu' : ''}">${ESITI[e](m)}</span>` : gettone(m.puntata)}</div></div>`;
-  }).join('') : `<div class="blocco"><div class="mano"><div class="vuota"></div></div><div class="sotto">${p.puntata ? gettone(p.puntata) : v.fase === 'puntate' ? '' : 'Salta la mano'}</div></div>`;
-  return `<article class="posto${turno ? ' turno' : ''}${p.via ? ' assente' : ''}"><div class="mani">${mani}</div>
-    <div class="targa"><i class="ini" aria-hidden="true">${iniziale(p.nome)}</i><b>${esc(p.nome)}</b><span>${n(p.fiches)}</span></div></article>`;
+    return `<div class="blocco${turno && v.turno.m === j ? ' att' : ''}"><div class="mano">${m.carte.map((c, k) => carte.carta(c, `${i}-${j}-${k}`)).join('')}<span class="tot${m.stato === 'sballa' ? ' oltre' : ''}">${totale(m)}</span></div>
+      <div class="sotto">${e ? `<span class="esito${m.netto > 0 ? ' su' : m.netto < 0 || e === 'sballa' ? ' giu' : ''}">${mio || v.fase !== 'esito' ? ESITI[e](m) : m.netto > 0 ? `Vince ${n(m.netto)}` : m.netto < 0 ? `Perde ${n(-m.netto)}` : 'Pari'}</span>` : `<span class="punt">${gettone(m.puntata)}</span>`}</div></div>`;
+  }).join('') || `<div class="blocco"><div class="mano"><div class="vuota"></div></div><div class="sotto">${p.puntata ? `<span class="punt">${gettone(p.puntata)}</span>` : `<span class="esito giu">${senza(p) ? 'Senza fiches' : sceglie ? mio ? 'Quanto punti?' : 'Sta puntando…' : 'Salta la mano'}</span>`}</div></div>`;
+  const esito = v.fase === 'esito' && p.mani.length ? p.mani.reduce((s, m) => s + m.netto, 0) : 0;
+  const scheda = `<div class="scheda"><span class="volto">${avatar(p, tinte[i])}</span><b>${esc(p.nome)}</b><span class="soldi">${n(p.fiches)}</span></div>`;
+  return `<article class="posto${turno ? ' turno' : ''}${p.via ? ' assente' : ''}${esito > 0 ? ' vince' : ''}${!p.mani.length && !p.puntata && v.fase !== 'puntate' ? ' spento' : ''}${p.mani.length > 1 ? ' divisa' : ''}">${mio ? '' : scheda}<div class="mani">${mani}</div>${mio ? scheda : ''}</article>`;
 }
 
 function messaggio() {
@@ -45,6 +49,7 @@ function messaggio() {
   if (!v.posti.length) return ['Nessuno è seduto al tavolo'];
   if (f === 'puntate') {
     if (!io) return [v.inCoda ? 'Tavolo pieno: ti siedi appena si libera un posto' : 'Si punta'];
+    if (finita()) return ['Fiches finite per tutti: vince il banco'];
     if (v.puo.ricarica) return ['Hai finito le fiches', true];
     if (v.puo.finito) return ['Hai finito le fiches: guardi gli altri'];
     return io.puntata && !cambia ? ['Aspetto le altre puntate'] : ['Fai la tua puntata', true];
@@ -66,11 +71,13 @@ function disegna(x, prima) {
   v = x; carte.giro();
   if (!prima || prima.k !== x.k) inviato = -1;
   if (v.mano !== manoVista) { manoVista = v.mano; carte.nuovaMano(); bozza = null; cambia = false }
-  $('insegna').innerHTML = `Banco<small>Blackjack paga ${v.imp.paga.replace(':', ' a ')} · ${v.imp.s17 ? 'sta' : 'pesca'} su 17 morbido</small>`;
+  $('insegna').innerHTML = `Banco<small>Paga ${v.imp.paga.replace(':', ' a ')} · ${v.imp.s17 ? 'sta' : 'pesca'} su 17 morbido</small>`;
   const bc = v.banco.carte;
-  $('bCarte').innerHTML = bc.length ? bc.map((c, i) => carte.carta(c, 'b' + i)).join('') + `<span class="tot">${v.banco.bj ? 'BJ' : v.banco.tot}</span>` : '<div class="vuota"></div><div class="vuota" style="margin-left:8px"></div>';
-  $('posti').innerHTML = v.posti.map((p, i) => i === v.io ? '' : posto(p, i)).join('');
-  $('mio').innerHTML = v.io >= 0 ? posto(v.posti[v.io], v.io) : '';
+  metti($('bCarte'), bc.length ? bc.map((c, i) => carte.carta(c, 'b' + i)).join('') + `<span class="tot">${v.banco.bj ? 'BJ' : v.banco.tot}</span>` : '<div class="vuota"></div><div class="vuota" style="margin-left:8px"></div>');
+  tinte = colori(v.posti);
+  metti($('posti'), v.posti.map((p, i) => i === v.io ? '' : posto(p, i)).join(''));
+  $('tavolo').dataset.altri = v.posti.length - (v.io >= 0);
+  metti($('mio'), v.io >= 0 ? posto(v.posti[v.io], v.io) : '');
   const [testo, io] = messaggio();
   if ($('msg').textContent !== testo) $('msg').textContent = testo;
   $('msg').classList.toggle('io', !!io);
@@ -86,6 +93,7 @@ function comandi() {
   const io = v.posti[v.io], p = v.puo, fermo = inviato === v.k;
   let h = '';
   if (p.ricarica) h = bott('ricarica', `Prendi altre ${n(v.imp.fiches)} fiches`, 'main');
+  else if (finita()) h = ctx.banco ? bott('nuova', 'Nuova partita', 'main') : '<p>Chi ha creato il tavolo può iniziare un\'altra partita.</p>';
   else if (p.punta && !p.finito && (!io.puntata || cambia)) {
     const disp = io.fiches + io.puntata, tetto = Math.min(v.max, Math.floor(disp / 10) * 10);
     if (bozza === null) bozza = Math.min(Math.max(io.puntata || v.ultima, v.min), tetto);
@@ -96,7 +104,7 @@ function comandi() {
   else if (p.assicura) h = bott('assicura', `Assicurati con ${n(io.puntata / 2)}`, '', fermo) + bott('no', 'No, grazie', 'main', fermo);
   else if (p.carta) h = bott('carta', 'Carta', 'main', fermo) + bott('stai', 'Stai', 'oro', fermo) + (p.raddoppia ? bott('raddoppia', 'Raddoppia', '', fermo) : '') + (p.dividi ? bott('dividi', 'Dividi', '', fermo) : '');
   else h = `<p>${io ? p.finito ? 'Guardi la mano: fiches finite.' : { gioco: 'Aspetta il tuo turno.', assicurazione: 'Aspetto chi sta decidendo.', banco: 'Il banco scopre le carte.', esito: 'La prossima mano sta per cominciare.', puntate: '' }[v.fase] : v.inCoda ? 'Giochi dalla prossima mano libera.' : ctx.banco ? 'Questo schermo fa solo da banco.' : ''}</p>`;
-  $('azioni').innerHTML = h;
+  metti($('azioni'), h);
 }
 $('azioni').onclick = e => {
   const b = e.target.closest('button'); if (!b || b.disabled || !v) return;
@@ -106,9 +114,10 @@ $('azioni').onclick = e => {
   else if (a === 'cambia') { cambia = true; bozza = v.posti[v.io].puntata }
   else if (a === 'punta') {
     const prima = cambia; cambia = false; ctx.fai({ a, n: bozza });
-    if (!ctx.banco && !prima) { b.disabled = true; setTimeout(() => { if (v.puo.punta) comandi() }, 3000); return }
+    if (!ctx.banco && !prima) { b.disabled = true; setTimeout(() => { if (v.puo.punta) { riscrivi($('azioni')); comandi() } }, 3000); return }
   }
   else if (a === 'ricarica') return ctx.fai({ a });
+  else if (a === 'nuova') return ctx.comando(T => M.ricomincia(T));
   else { inviato = v.k; const k = v.k; comandi(); ctx.fai(a === 'no' ? { a: 'assicura', si: false } : a === 'assicura' ? { a, si: true } : { a, k }); setTimeout(() => { if (inviato === k && v.k === k) { inviato = -1; comandi() } }, 3000); return }
   comandi();
 };

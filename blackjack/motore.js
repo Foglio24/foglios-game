@@ -95,11 +95,15 @@ function mosse(T, p, m) {
   return { carta: true, stai: true, raddoppia: due && paga, dividi: due && paga && p.mani.length < 4 && punti(m.carte[0]) === punti(m.carte[1]) };
 }
 
+// Chi è senza fiches ne riprende appena la sua mano è finita, anche mentre gli altri giocano: se si aspettassero
+// solo le puntate, gli altri potrebbero puntare più in fretta e lasciarlo fuori ogni volta.
+const puoRicaricare = (T, p) => T.imp.ricarica && T.fase !== 'sala' && conto(T, p.pid).fiches + (T.fase === 'puntate' ? p.puntata : 0) < lim(T).min && (T.fase === 'esito' || !p.mani.length);
+
 // Ogni azione torna true solo se il banco l'ha accettata.
 export function azione(T, pid, d, t) {
   const p = seduto(T, pid), c = conto(T, pid); if (!p || !c) return false;
   const { min, max } = lim(T);
-  if (d.a === 'ricarica') { if (!T.imp.ricarica || T.fase !== 'puntate' || p.puntata || c.fiches >= min) return false; c.fiches += T.imp.fiches; c.ricariche++; return true }
+  if (d.a === 'ricarica') { if (!puoRicaricare(T, p)) return false; c.fiches += T.imp.fiches; c.ricariche++; return true }
   if (d.a === 'punta') {
     if (T.fase !== 'puntate') return false;
     const n = Number(d.n), disp = c.fiches + p.puntata;
@@ -243,7 +247,7 @@ export function vista(T, pid, t) {
         mani: x.mani.map(m => ({ carte: m.carte, ...valore(m.carte), puntata: m.puntata, stato: m.stato, doppia: !!m.doppia, esito: m.esito || '', netto: m.netto || 0 })) };
     }),
     turno: T.turno, io, coda: T.coda.length, inCoda: T.coda.includes(pid), ultima: c ? c.ultima : 0,
-    puo: p ? { punta: T.fase === 'puntate', ricarica: T.imp.ricarica && T.fase === 'puntate' && !p.puntata && c.fiches < lim(T).min, finito: !T.imp.ricarica && T.fase === 'puntate' && !p.puntata && c.fiches < lim(T).min,
+    puo: p ? { punta: T.fase === 'puntate', ricarica: puoRicaricare(T, p), finito: !T.imp.ricarica && T.fase === 'puntate' && !p.puntata && c.fiches < lim(T).min,
       assicura: T.fase === 'assicurazione' && puoAssicurare(T, p), ...(mio ? mosse(T, p, p.mani[T.turno.m]) : {}) } : {},
     consiglio: !T.imp.consigli || !p ? '' : mio ? consiglio(p.mani[T.turno.m], T.banco.carte[0], mosse(T, p, p.mani[T.turno.m])) : T.fase === 'assicurazione' && puoAssicurare(T, p) ? 'no' : ''
   };

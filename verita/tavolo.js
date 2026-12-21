@@ -1,4 +1,4 @@
-import { avviaTavolo, $, esc, iniziale } from '../comune/sala.js?v=6';
+import { avviaTavolo, $, esc, iniziale } from '../comune/sala.js?v=7';
 import * as M from './motore.js?v=3';
 
 const schema = [

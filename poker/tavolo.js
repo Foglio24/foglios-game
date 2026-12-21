@@ -1,5 +1,5 @@
-import { avviaTavolo, creaCarte, gettone, $, esc, n, iniziale } from '../comune/sala.js?v=6';
-import * as M from './motore.js?v=3';
+import { avviaTavolo, creaCarte, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=7';
+import * as M from './motore.js?v=4';
 
 const schema = [
   { k: 'fiches', t: 'Fiches per giocatore', scelte: [[500, '500'], [1000, '1.000'], [2000, '2.000'], [5000, '5.000']] },
@@ -26,24 +26,29 @@ const regole = `<li>Ognuno riceve due carte coperte. In tavola escono tre carte 
   <li>Chi va all-in con meno fiches può vincere solo la parte di piatto che ha coperto.</li><li>Le fiches sono finte e non valgono denaro.</li>`;
 
 const carte = creaCarte(90);
-let rilancio = null, inviato = -1, manoVista = -1, toccava = false, v = null, ricevuto = 0;
+let rilancio = null, inviato = -1, manoVista = -1, toccava = false, v = null, ricevuto = 0, tinte = [];
 const ctx = avviaTavolo({ gioco: 'poker', lettera: 'P', titolo: "Texas Hold'em", M, chiave: 'fg-pk-', ultimo: 'fg-ultimo-pk', minimo: 2, schema, riassunto, regole, disegna });
 
 const nomeDi = i => v.posti[i]?.nome || '';
+const tintaDi = nome => tinte[v.posti.findIndex(p => p.nome === nome)] || '#56657a'; // chi è andato via resta grigio
 const a_ = x => /^a/i.test(x) ? 'ad' : 'a';
 const orologio = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };
 
-function posto(p, i) {
-  const turno = v.fase === 'gioco' && !v.corsa && v.turno === i;
-  const segni = (p.bottone ? '<span class="segno d" title="Mazziere">D</span>' : '') + (p.sb ? '<span class="segno" title="Piccolo buio">SB</span>' : '') + (p.bb ? '<span class="segno" title="Grande buio">BB</span>' : '');
-  const mano = p.carte.length ? p.carte.map((c, k) => carte.carta(c, `${v.mano}-${i}-${k}`)).join('') : '<div class="vuota"></div><div class="vuota"></div>';
-  const sotto = p.vinto ? `<span class="esito su">Vince ${n(p.vinto)}</span>` : p.mano ? `<span class="esito">${esc(p.mano)}</span>`
-    : p.eliminato ? '<span class="esito giu">Eliminato</span>' : p.detto ? `<span class="esito${p.stato === 'allin' ? ' allin' : ''}">${esc(p.detto)}</span>`
-    : p.stato === 'fuori' && v.fase === 'gioco' ? '<span class="esito giu">Alla prossima</span>' : '';
-  return `<article class="posto${turno ? ' turno' : ''}${p.stato === 'passa' || p.stato === 'fuori' ? ' spento' : ''}${p.via ? ' assente' : ''}${p.vinto ? ' vince' : ''}">
-    <div class="mano">${mano}</div>
-    <div class="targa"><i class="ini" aria-hidden="true">${iniziale(p.nome)}</i><b>${esc(p.nome)}</b><span>${n(p.fiches)}</span>${segni}</div>
-    <div class="sotto">${p.puntata ? `<span class="punt">${gettone(p.puntata)}</span>` : ''}${sotto}</div></article>`;
+// Un posto al tavolo. Finché le carte sono coperte si vede il giocatore; quando si scoprono, le carte prendono il suo posto.
+function posto(p, i, lato) {
+  const mio = i === v.io, turno = v.fase === 'gioco' && !v.corsa && v.turno === i, viste = p.carte.length && p.carte[0];
+  const coperto = !mio && viste; // sopra le carte scoperte resta solo il mazziere
+  const segni = (p.bottone ? '<span class="segno d" title="Mazziere">D</span>' : '') + (p.sb && !coperto ? '<span class="segno" title="Piccolo buio">SB</span>' : '') + (p.bb && !coperto ? '<span class="segno" title="Grande buio">BB</span>' : '');
+  const mano = p.carte.map((c, k) => carte.carta(c, `${v.mano}-${i}-${k}`)).join('');
+  const [testo, tipo] = p.vinto ? [`Vince ${n(p.vinto)}`, 'su'] : p.mano ? [p.mano, ''] : p.eliminato ? ['Eliminato', 'giu'] : p.via ? ['Uscito', 'giu']
+    : p.detto ? [p.puntata ? p.detto.replace(/( a)? \d+$/, '') : p.detto, p.stato === 'allin' ? 'allin' : p.stato === 'passa' ? 'giu' : '']
+    : turno && !mio ? ['Pensa…', 'ora'] : p.stato === 'fuori' && v.fase === 'gioco' ? ['Alla prossima', 'giu'] : ['', ''];
+  const faccia = `<span class="volto">${avatar(p, tinte[i])}</span>`;
+  return `<article class="posto ${lato}${turno ? ' turno' : ''}${p.stato === 'passa' || p.stato === 'fuori' ? ' spento' : ''}${p.via ? ' assente' : ''}${p.vinto ? ' vince' : ''}">
+    ${mio ? `<div class="mano">${mano || '<div class="vuota"></div><div class="vuota"></div>'}</div>` : ''}
+    <div class="scheda">${mio ? faccia : `<div class="testa">${viste ? `<div class="mano">${mano}</div>` : `${faccia}${mano ? `<div class="mano coperte">${mano}</div>` : ''}`}</div>`}
+      <b>${esc(p.nome)}</b><span class="soldi">${n(p.fiches)}</span>${segni ? `<span class="segni">${segni}</span>` : ''}</div>
+    <div class="sotto">${testo ? `<span class="esito ${tipo}">${esc(testo)}</span>` : ''}${p.puntata ? `<span class="punt">${gettone(p.puntata)}</span>` : ''}</div></article>`;
 }
 
 function messaggio() {
@@ -68,16 +73,20 @@ function disegna(x, prima) {
   if (v.mano !== manoVista) { manoVista = v.mano; carte.nuovaMano() }
   if (!prima || prima.k !== v.k) { inviato = -1; rilancio = null }
   const io = v.posti[v.io], ordine = v.posti.map((p, i) => i), da = v.io >= 0 ? v.io + 1 : 0;
-  // gli altri in ordine di giro, a partire da chi siede dopo di me
-  $('altri').innerHTML = ordine.slice(da).concat(ordine.slice(0, da)).filter(i => i !== v.io).map(i => posto(v.posti[i], i)).join('');
+  // come a un tavolo vero: il primo dopo di me è alla mia sinistra, l'ultimo alla mia destra, gli altri di fronte
+  const giro = ordine.slice(da).concat(ordine.slice(0, da)).filter(i => i !== v.io), lati = giro.length > 1;
+  tinte = colori(v.posti);
+  const fila = lati ? giro.slice(1, -1) : giro;
+  metti($('altri'), (lati ? posto(v.posti[giro[0]], giro[0], 'sx') : '') + `<div class="fila">${fila.map(i => posto(v.posti[i], i, 'su')).join('')}</div>` + (lati ? posto(v.posti[giro.at(-1)], giro.at(-1), 'dx') : ''));
+  $('tavolo').dataset.altri = giro.length; $('tavolo').classList.toggle('finita', v.fase === 'fine');
   if (v.fase === 'fine') {
-    $('carte').innerHTML = `<div class="podio"><h2>Classifica</h2><ol>${v.classifica.map(c => `<li>${esc(c.nome)}<span>${n(c.fiches)}</span></li>`).join('')}</ol></div>`;
+    metti($('carte'), `<div class="podio"><h2>Classifica</h2><ol>${v.classifica.map(c => `<li>${avatar(c, tintaDi(c.nome))}<b>${esc(c.nome)}</b><span>${n(c.fiches)}</span></li>`).join('')}</ol></div>`);
     $('piatto').textContent = '';
   } else {
-    $('carte').innerHTML = Array.from({ length: 5 }, (_, k) => v.tavola[k] ? carte.carta(v.tavola[k], `${v.mano}-t${k}`) : '<div class="vuota"></div>').join('');
+    metti($('carte'), Array.from({ length: 5 }, (_, k) => v.tavola[k] ? carte.carta(v.tavola[k], `${v.mano}-t${k}`) : '<div class="vuota"></div>').join(''));
     $('piatto').innerHTML = v.piatto ? `Piatto <b>${n(v.piatto)}</b>` : '';
   }
-  $('mio').innerHTML = io ? posto(io, v.io) : '';
+  metti($('mio'), io ? posto(io, v.io, 'io') : '');
   const [testo, mio] = messaggio();
   if ($('msg').textContent !== testo) $('msg').textContent = testo;
   $('msg').classList.toggle('io', !!mio);
@@ -92,11 +101,12 @@ const bott = (a, t, c = '', off) => `<button data-a="${a}" class="${c}"${off ? '
 const tondo = x => Math.round(x / 10) * 10;
 function misure() { // quanto valgono i tasti rapidi del rilancio
   const r = v.puo.rilancia, vedi = v.alto - r.gia, dopo = v.piatto + vedi, lim = x => Math.max(r.min, Math.min(r.max, tondo(x)));
-  return [['Minimo', r.min], ['Metà piatto', lim(v.alto + dopo / 2)], ['Piatto', lim(v.alto + dopo)], ['All-in', r.max]];
+  return [['Minimo', r.min], ['½ piatto', lim(v.alto + dopo / 2)], ['Piatto', lim(v.alto + dopo)], ['All-in', r.max]];
 }
 const testoRilancio = () => rilancio === v.puo.rilancia.max ? `All-in ${n(rilancio)}` : `${v.alto ? 'Rilancia a' : 'Punta'} ${n(rilancio)}`;
 function comandi() {
   const io = v.posti[v.io], p = v.puo, fermo = inviato === v.k;
+  document.body.classList.toggle('rilancia', !!p.lascia && rilancio !== null);
   let h = '';
   if (v.fase === 'fine') h = ctx.banco ? bott('nuova', 'Nuova partita', 'main') : '<p>Partita finita: chi ha creato il tavolo può farne iniziare un\'altra.</p>';
   else if (p.ricarica) h = bott('ricarica', `Prendi altre ${n(v.imp.fiches)} fiches`, 'main');
@@ -121,11 +131,12 @@ function comandi() {
     else t = 'Si gioca appena ci sono almeno due giocatori con delle fiches.';
     h = `<p>${t}</p>`;
   }
-  $('azioni').innerHTML = h;
+  metti($('azioni'), h);
 }
 $('azioni').oninput = e => {
   if (e.target.id !== 'quanto') return;
-  rilancio = +e.target.value; $('azioni').querySelector('[data-a=rilancia]').textContent = testoRilancio();
+  const { value, max, step } = e.target; // il cursore va a passi: vicino al fondo vale tutto
+  rilancio = +value + +step > +max ? +max : +value; riscrivi($('azioni')); $('azioni').querySelector('[data-a=rilancia]').textContent = testoRilancio();
   $('azioni').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('su', +x.dataset.r === rilancio));
 };
 $('azioni').onclick = e => {

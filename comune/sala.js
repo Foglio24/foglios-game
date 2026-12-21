@@ -8,6 +8,21 @@ export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const n = x => Math.round(x).toLocaleString('it-IT', { useGrouping: 'always' });
 export const iniziale = s => esc([...String(s)][0]?.toUpperCase() || '?');
+// Ogni giocatore ha un colore suo, uguale su tutti gli schermi: dipende dal nome, e due al tavolo non hanno mai lo stesso.
+const TINTE = ['#2c6fc4', '#b8540f', '#7a4bc4', '#14784a', '#b52c80', '#0b7682', '#86561f', '#56657a'];
+export function colori(posti) {
+  const presi = new Set();
+  return posti.map(p => {
+    let k = [...String(p.nome)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % TINTE.length;
+    for (let j = 0; presi.has(k) && j < TINTE.length; j++) k = (k + 1) % TINTE.length;
+    presi.add(k); return TINTE[k];
+  });
+}
+export const avatar = (p, colore) => `<i class="ini" style="--tinta:${colore}" aria-hidden="true">${iniziale(p.nome)}</i>`;
+// Riscrive un pezzo di pagina solo se è cambiato: così un tocco non si perde quando arriva una mossa degli altri.
+const scritto = new WeakMap();
+export function metti(el, html) { if (scritto.get(el) !== html) { scritto.set(el, html); el.innerHTML = html } }
+export const riscrivi = el => scritto.delete(el); // la prossima volta va riscritto comunque
 const leggi = k => { try { return localStorage.getItem(k) } catch { return null } };
 const scrivi = (k, v) => { try { localStorage.setItem(k, v) } catch { /* memoria bloccata */ } };
 
@@ -140,7 +155,7 @@ export function avviaTavolo(cfg) {
     if (sala) { ctx.tocca = false; document.title = cfg.titolo; disegnaSala() } else disegna(v, prima);
   }
   function disegnaSala() {
-    const nomi = v.posti.map((p, i) => `<li><i class="ini" aria-hidden="true">${iniziale(p.nome)}</i>${esc(p.nome)}${i === v.io ? ' <em>(tu)</em>' : ''}${telefono ? `<button class="togli" data-togli="${esc(p.pid)}" aria-label="Togli ${esc(p.nome)}">✕</button>` : ''}</li>`).join('');
+    const tinte = colori(v.posti), nomi = v.posti.map((p, i) => `<li>${avatar(p, tinte[i])}${esc(p.nome)}${i === v.io ? ' <em>(tu)</em>' : ''}${telefono ? `<button class="togli" data-togli="${esc(p.pid)}" aria-label="Togli ${esc(p.nome)}">✕</button>` : ''}</li>`).join('');
     $('gente').innerHTML = nomi || `<li class="vuoto">${telefono ? 'Ancora nessuno: scrivete i nomi qui sopra.' : 'Ancora nessuno: mostra il QR agli amici.'}</li>`;
     $('nGente').textContent = `(${v.posti.length}${v.coda ? ` + ${v.coda} in coda` : ''})`;
     $('riass').innerHTML = riassunto(v.imp).map(r => `<li>${r}</li>`).join('');
@@ -151,9 +166,12 @@ export function avviaTavolo(cfg) {
       : `<p class="attesa">Aspettiamo che chi ha creato il tavolo inizi la partita.</p>`;
     if (banco) $('bInizia').onclick = () => { if (M.inizia(T, Date.now())) cambiato() };
   }
+  let ultimoGiro = '';
   (function barra() {
     const r = v && v.resta ? Math.max(0, fine - Date.now()) : 0;
-    $('tempo').firstChild.style.width = Math.min(100, r / durata * 100) + '%';
+    const parte = Math.min(1, r / durata), giro = parte.toFixed(2);
+    $('tempo').firstChild.style.width = parte * 100 + '%';
+    if (giro !== ultimoGiro) $('tavolo').style.setProperty('--resto', ultimoGiro = giro); // l'anello intorno a chi sta decidendo
     requestAnimationFrame(barra);
   })();
 
