@@ -1,41 +1,96 @@
-/* Obbligo o verità: una carta grande di cartoncino al centro, i punti di tutti sotto. */
-#tavolo{grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:14px 12px 10px;overflow:auto}
-.giro{font-size:14px;font-weight:700;color:var(--soft);letter-spacing:.02em;text-align:center}
+/* Obbligo o verità: i giocatori in fila in alto, una carta grande che riempie il centro, i tasti sotto il pollice. */
+#tavolo{--v:44px;grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:12px 12px 14px;overflow:auto}
+.giro{font-size:14px;font-weight:700;color:var(--soft);text-align:center}
 .giro b{color:var(--ink)}
-/* la carta: fascia colorata in alto con il tipo, testo grande */
-.grande-carta{width:min(560px,100%);min-height:min(42dvh,320px);display:grid;grid-template-rows:auto 1fr auto;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#fffaf0,var(--paper) 60%,#f3e4c4);color:var(--brown);box-shadow:0 7px 0 var(--paper2),0 18px 34px #0006}
-.grande-carta:empty{display:none}
-.grande-carta header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;color:#fff;font:400 20px/1 var(--slab);letter-spacing:.06em;text-transform:uppercase;background:var(--line)}
-.grande-carta header small{font:700 12px/1 Rubik,system-ui,sans-serif;letter-spacing:.04em;padding:5px 9px;border-radius:99px;background:#0003;text-transform:uppercase}
-.grande-carta.verita header{background:#1b5ea8}.grande-carta.obbligo header{background:var(--red)}.grande-carta.nonhomai header{background:#1d7a4b}
-.grande-carta .testo{display:grid;place-items:center;padding:22px clamp(18px,5vw,36px);text-align:center;font:500 clamp(21px,3.6dvh,30px)/1.3 Rubik,system-ui,sans-serif;text-wrap:balance}
-.grande-carta .chi{padding:0 18px 16px;text-align:center;font-size:15px;color:var(--brownsoft)}
-.grande-carta.coperta{place-items:center;grid-template-rows:1fr;background:repeating-linear-gradient(45deg,#ffffff1c 0 2px,#0000 2px 10px),repeating-linear-gradient(-45deg,#ffffff1c 0 2px,#0000 2px 10px),var(--red);border:10px solid var(--paper);color:#fff}
-.grande-carta.coperta .testo{font:400 clamp(24px,4dvh,34px)/1.2 var(--slab);color:#fff;text-shadow:0 2px 0 #0004}
-.grande-carta.nuova{animation:gira .45s both cubic-bezier(.2,.8,.3,1)}
-@keyframes gira{from{transform:perspective(900px) rotateY(80deg) scale(.9);opacity:.2}}
-/* esito su un cartellino */
-.risposta{margin-top:10px;font-style:italic;color:var(--brown);background:#fff8;border-radius:10px;padding:8px 12px}
-/* punti di tutti */
-.punti{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px}
-.punti li{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 5px;border-radius:99px;background:var(--well);font-size:14px;white-space:nowrap}
-.punti li b{font-weight:500;max-width:7em;overflow:hidden;text-overflow:ellipsis}
-.punti li span{color:var(--soft);font-variant-numeric:tabular-nums}
-.punti li.turno{background:var(--gold);color:var(--goldink)}.punti li.turno span{color:inherit}
-.punti li.fatto{box-shadow:0 0 0 2px #59d38c}
+.giro:empty,.msg:empty,.nomi-sotto :is(.punti,.giro){display:none}
+.msg{flex:none}
+/* i giocatori: se sono tanti la fila scorre, e chi ha il turno resta al centro */
+.punti{list-style:none;margin:0 -12px;padding:5px 12px;display:flex;gap:6px;max-width:calc(100% + 24px);overflow-x:auto;scrollbar-width:none;flex:none;position:relative}
+.punti:empty{display:none}
+.punti li{position:relative;flex:none;width:76px;display:grid;justify-items:center;gap:1px;padding:5px 4px 6px;border-radius:14px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff1a;font-size:13px;line-height:1.25;transition:background .25s}
+.punti li b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.conti{display:flex;gap:8px;color:var(--soft);font-weight:700;font-variant-numeric:tabular-nums}
+.conti span{display:inline-flex;align-items:center;gap:3px}
+.conti span::before{content:"";width:12px;height:12px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.pt{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 .8l2.2 4.7 5 .7-3.7 3.5.9 5.1L8 12.3l-4.4 2.5.9-5.1L.8 6.2l5-.7z'/%3E%3C/svg%3E")}.sorsi{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M2 2h9v2h3.5v7H11v3H2zM11 6v3h1.6V6z'/%3E%3C/svg%3E")}.pen{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M9.5 1L3 9h4l-1 6 7-8.5H9z'/%3E%3C/svg%3E")}
+.punti li.turno{background:var(--gold);color:var(--goldink);box-shadow:0 0 0 3px #f7b92f59}.punti li.turno .conti{color:inherit}
+.punti li:is(.fatto,.beve)::after{content:"✓";position:absolute;right:8px;top:2px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#59d38c;color:#06331b}
+.punti li.beve{box-shadow:0 0 0 3px var(--red)}.punti li.beve::after{content:"+1";background:var(--red);color:#fff;font-size:11px}
 .punti li.assente{opacity:.45}
+/* la carta: fascia colorata con il tipo, testo grande, e in fondo a chi tocca o com'è andata */
+.mazzo{flex:1 1 auto;width:min(560px,100%);max-height:470px;display:grid;min-height:min-content}
+.mazzo:empty{display:none}
+.grande-carta{position:relative;width:100%;min-height:210px;display:grid;grid-template-rows:auto 1fr auto;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#fffaf0,var(--paper) 60%,#f3e4c4);color:var(--brown);box-shadow:0 6px 0 var(--paper2),0 16px 30px #0006}
+.verita{--tipo:#1b5ea8}.obbligo{--tipo:var(--red)}.nonhomai{--tipo:#1d7a4b}
+.grande-carta header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;color:#fff;font:400 21px/1 var(--slab);background:var(--tipo)}
+.grande-carta header small{font:700 13px/1 Rubik,system-ui,sans-serif;padding:5px 10px;border-radius:99px;background:#0003}
+.grande-carta .testo{position:relative;display:grid;place-content:center;padding:16px clamp(16px,5vw,36px);text-align:center;font:500 clamp(22px,3.7dvh,30px)/1.28 Rubik,system-ui,sans-serif;text-wrap:balance}
+.grande-carta.lungo .testo{font-size:clamp(19px,3dvh,26px)}
+.grande-carta .testo p{position:relative}
+/* il segno del tipo, enorme e appena visibile, dietro al testo */
+.grande-carta[data-segno] .testo::before{content:"";position:absolute;inset:0}
+.grande-carta[data-segno]::before{content:attr(data-segno);position:absolute;right:10px;bottom:0;font:400 min(34dvh,250px)/1 var(--slab);color:var(--tipo);opacity:.09;pointer-events:none}
+.nonhomai[data-segno]::before{font-size:min(22dvh,150px)}
+.grande-carta .chi{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:7px 16px;text-align:center;font-size:16px;line-height:1.3;background:#4a34240f;--v:30px}
+.grande-carta .chi.bene{background:#1d7a4b;color:#fff}.grande-carta .chi.beve{background:var(--gold);color:var(--goldink)}
+.risposta{margin-top:12px;font-size:.82em;font-style:italic;background:#fff;border-radius:12px;padding:8px 14px}
+/* il dorso, mentre sceglie un altro */
+.grande-carta.coperta{grid-template-rows:1fr;background:repeating-linear-gradient(45deg,#ffffff1c 0 2px,#0000 2px 10px),repeating-linear-gradient(-45deg,#ffffff1c 0 2px,#0000 2px 10px),var(--red);border:10px solid var(--paper);color:#fff}
+.grande-carta.coperta .testo{justify-items:center;gap:14px;font:400 clamp(23px,3.8dvh,32px)/1.2 var(--slab);text-shadow:0 2px 0 #0004;--v:84px}
+.coperta .turno .volto{padding:6px;background:conic-gradient(var(--gold) calc(var(--resto,1)*1turn),#0005 0)}
+/* tocca a te: tre mazzi grandi da toccare */
+.scelta{display:grid;grid-auto-rows:1fr;gap:12px}
+.mazzetto{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:16px;align-items:center;justify-items:start;text-align:left;min-height:84px;max-height:150px;padding:0 20px 0 0;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#fffaf0,var(--paper) 60%,#f3e4c4);color:var(--brown);box-shadow:0 6px 0 var(--paper2),0 12px 22px #0005}
+.mazzetto i{grid-row:1/5;align-self:stretch;width:clamp(78px,24vw,110px);display:grid;place-items:center;background:var(--tipo);color:#fff;font:400 clamp(44px,7.4dvh,64px)/1 var(--slab)}
+.mazzetto.nonhomai i{font-size:clamp(28px,4.8dvh,38px)}
+.mazzetto b{grid-row:2;font:400 clamp(22px,3.6dvh,28px)/1.15 var(--slab);color:var(--tipo)}
+.mazzetto span{grid-row:3;font-size:15px;line-height:1.3;color:var(--brownsoft)}
+.mazzetto:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--paper2)}
+.nuova{animation:gira .45s both cubic-bezier(.2,.8,.3,1)}
+@keyframes gira{from{transform:perspective(900px) rotateY(80deg) scale(.9);opacity:.2}}
 /* non ho mai dal telefono che gira: un tasto per ogni nome */
-.nomi{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
-.nomi button{flex:0 1 auto;min-height:46px;border-radius:99px;background:var(--well);font-weight:500}
-.nomi button[aria-pressed=true]{background:var(--gold);color:var(--goldink);font-weight:700}
+.nomi{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;width:100%;max-height:29dvh;overflow:auto;padding:3px}
+.nomi button{display:flex;align-items:center;gap:7px;min-height:46px;padding:0 10px 0 7px;border-radius:14px;background:var(--well);font-weight:500;font-size:15px}
+.nomi button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nomi button .ini{width:28px;height:28px;font-size:14px}
+.nomi button[aria-pressed=true]{background:var(--gold);color:var(--goldink);font-weight:700;box-shadow:0 0 0 3px #f7b92f59}
 #azioni textarea{width:100%;min-height:56px;border-radius:12px;border:0;padding:10px 14px;background:var(--paper);color:var(--brown);font:16px/1.4 Rubik,system-ui,sans-serif;resize:vertical}
 /* fine partita: due classifiche affiancate */
-.podi{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;width:min(760px,100%)}
-.podio{background:var(--paper);color:var(--brown);border-radius:16px;padding:16px 22px;display:grid;gap:8px;box-shadow:0 5px 0 var(--paper2)}
+.podi{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-content:center;gap:16px}
+.mazzo:has(.podi){width:min(760px,100%);max-height:none}
+.podio{background:var(--paper);color:var(--brown);border-radius:16px;padding:16px 18px;display:grid;gap:10px;align-content:start;box-shadow:0 5px 0 var(--paper2)}
 .podio h2{color:var(--redink);text-align:center}
-.podio ol{margin:0;padding-left:26px;display:grid;gap:4px}
-.podio li::marker{font-family:var(--slab);color:var(--red)}
-.podio li:first-child{font-weight:700;font-size:1.1em}
-.podio span{float:right;font-variant-numeric:tabular-nums;margin-left:16px}
-@media(max-height:480px) and (orientation:landscape){.grande-carta{min-height:0}.grande-carta .testo{padding:12px 18px;font-size:19px}#tavolo{gap:8px;padding-top:8px}#tempo{margin-bottom:6px}#comandi{padding-bottom:6px}}
-@media(prefers-reduced-motion:reduce){.grande-carta.nuova{animation:none}}
+.podio ol{list-style:none;margin:0;padding:0;display:grid;gap:7px;counter-reset:p}
+.podio li{counter-increment:p;display:grid;grid-template-columns:1.4em auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.podio li::before{content:counter(p);font:400 16px/1 var(--slab);color:var(--red);text-align:center}
+.podio li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.podio li .ini{width:28px;height:28px;font-size:14px}
+.podio li:first-child{background:var(--gold);color:var(--goldink);border-radius:12px;padding:7px 10px;margin:0 -10px}.podio li:first-child :is(b,span){font-weight:700}.podio li:first-child::before{color:inherit}
+.podio span{font-variant-numeric:tabular-nums}
+/* telefono in verticale: tutto lo spazio va alla carta */
+@media(max-width:600px) and (orientation:portrait){.mazzo{max-height:none}.msg{font-size:18px;padding:5px 14px}#azioni>button{max-width:none}
+ .podi{gap:14px}.podio{padding:11px 16px;gap:6px}.podio ol{gap:3px}.podio li .ini{width:26px;height:26px}.podio li:first-child{padding-block:4px}}
+@media(max-height:620px) and (orientation:portrait){#tavolo{--v:34px;gap:7px;padding-block:7px 12px}.punti li{padding-block:3px 4px}.grande-carta header{padding-block:9px;font-size:18px}.grande-carta .chi{min-height:44px}.scelta{gap:10px}.mazzetto{min-height:68px}
+ .giro{display:none}.msg{font-size:16px;padding:3px 12px}.grande-carta{min-height:150px}.grande-carta .testo{padding-block:10px;font-size:20px}.grande-carta.lungo .testo{font-size:18px}.risposta{margin-top:8px;padding:5px 12px}
+ .nomi{max-height:148px;gap:6px}.nomi button{min-height:44px}#azioni textarea{min-height:48px;height:48px;padding-block:6px;line-height:1.2}}
+/* schermo largo: i tre mazzi affiancati */
+@media(min-width:700px) and (min-height:481px){
+ #tavolo{gap:16px}.punti{flex-wrap:wrap;justify-content:center;overflow:visible;max-width:900px}.punti li{width:92px;font-size:14px}.mazzo{flex:0 1 auto;min-height:min(38dvh,360px)}
+ .mazzo:has(.scelta){width:min(820px,100%)}.scelta{grid-auto-flow:column;grid-auto-columns:1fr;grid-auto-rows:auto;gap:18px}
+ .mazzetto{max-height:none;grid-template:1fr auto auto/1fr;justify-items:center;text-align:center;gap:6px;padding:0 14px 18px}.mazzetto i{grid-row:1;width:calc(100% + 28px);font-size:110px}.mazzetto.nonhomai i{font-size:76px}.mazzetto b{grid-row:2;margin-top:8px}
+}
+/* telefono di lato: giocatori a sinistra, carta a destra */
+@media(max-height:480px) and (orientation:landscape){
+ #tavolo{--v:24px;display:grid;grid-template:"punti giro" auto "punti msg" auto "punti carta" minmax(0,1fr)/minmax(150px,.42fr) 1fr;justify-items:center;gap:5px 14px;padding-block:7px 10px}
+ .giro{display:none}.msg{grid-area:msg;font-size:16px;padding:3px 12px}
+ .punti{grid-area:punti;margin:0;padding:4px;width:100%;max-width:none;height:100%;flex-direction:column;overflow:hidden auto;min-height:0}.punti li{width:100%;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-items:start;gap:7px;padding:2px 10px 2px 4px}
+ .punti li:is(.fatto,.beve)::after{right:auto;left:26px;top:0;width:17px;height:17px;font-size:10px}
+ .mazzo{grid-area:carta;width:100%;max-height:none;min-height:0;height:100%}.grande-carta{min-height:0}.grande-carta .testo{padding:6px 16px;font-size:18px}.grande-carta.lungo .testo{font-size:16px}.grande-carta header{padding:6px 14px;font-size:16px}.grande-carta .chi{min-height:32px;padding-block:3px;font-size:14px;--v:20px}
+ .grande-carta.coperta .testo{--v:44px;gap:6px;font-size:19px}
+ .scelta{grid-auto-flow:column;grid-auto-columns:1fr;grid-auto-rows:auto;gap:10px}.mazzetto{max-height:none;min-height:0;grid-template:1fr auto auto/1fr;justify-items:center;text-align:center;gap:2px;padding:0 6px 6px}.mazzetto i{grid-row:1;width:calc(100% + 12px);font-size:32px}.mazzetto.nonhomai i{font-size:26px}.mazzetto b{grid-row:2;font-size:18px}.mazzetto span{font-size:12px;line-height:1.15}
+ .nomi{max-height:52px}.nomi-sotto .chi{display:none}#azioni textarea{flex:1 1 40%;width:auto;min-height:44px;height:44px;padding-block:5px;line-height:1.1}
+ #tavolo:has(.podi){display:flex;justify-content:flex-start}#tavolo.nomi-sotto{display:flex}
+#tempo{margin-bottom:6px}#comandi{padding-bottom:6px}#azioni{min-height:44px}#azioni>button{min-height:44px}
+}
+@media(min-width:1200px) and (min-height:481px){.punti{flex-wrap:nowrap;max-width:100%}.punti li{flex:0 1 92px;min-width:72px}}
+@media(prefers-reduced-motion:reduce){.nuova{animation:none}}

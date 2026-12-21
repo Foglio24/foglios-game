@@ -67,7 +67,8 @@ function pesca(T, tipo) {
   let testo = x.c.t;
   if (testo.includes('{altro}')) {
     const altri = presenti(T).filter(p => p !== tocca(T)).map(p => conto(T, p.pid).nome);
-    testo = testo.replace('{altro}', altri.length ? caso(altri) : 'qualcuno');
+    const altro = altri.length ? caso(altri) : 'qualcuno';
+    testo = testo.replaceAll('{altro}', () => altro); // sempre la stessa persona, anche se la carta la nomina due volte
   }
   return { tipo, tono: x.tono, testo };
 }
