@@ -63,7 +63,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var
 .gente li{display:flex;align-items:center;gap:8px;background:var(--well);border-radius:99px;padding:5px 14px 5px 6px;font-weight:500;animation:entra .35s cubic-bezier(.2,1.3,.4,1) both}
 .gente li em{font-style:normal;color:var(--soft);font-size:13px}
 .gente .togli{min-height:28px;width:28px;padding:0;margin:0 -8px 0 2px;border-radius:50%;background:#ffffff1c;font-size:13px}
-.aggiungi{display:flex;gap:8px;width:100%}.aggiungi input{flex:1}.aggiungi button{min-height:48px;font-size:17px;box-shadow:0 4px 0 #7d0f18}
+/* sta dentro .invito, che allarga i tasti a tutta la riga: qui il tasto è largo quanto basta e il resto va al nome */
+.aggiungi{display:flex;gap:8px;width:100%}.aggiungi input[type=text]{flex:1 1 0;width:auto;background:#fff;border-color:var(--paper2)}.aggiungi button.main{flex:none;width:auto;min-height:48px;font-size:17px;background:var(--red);color:#fff;box-shadow:0 4px 0 #7d0f18}
 .gente .vuoto{background:none;padding:0;color:var(--soft);font-weight:400;animation:none}
 @keyframes entra{from{transform:scale(.6);opacity:0}}
 .riass{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
