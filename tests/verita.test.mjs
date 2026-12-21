@@ -74,3 +74,11 @@ test('lontani: niente carte che servono nella stessa stanza', async () => {
     assert.ok(!testi.includes(T.carta.testo));
   }
 });
+
+test('telefono solo: una partita ripresa riparte da dov\'era, con il tempo intero', () => {
+  const T = tavolo({ tempo: 60 }, 2, { telefono: true });
+  V.azione(T, '*', { a: 'scegli', tipo: 'verita' }, 1);
+  const R = V.riprendi(JSON.parse(JSON.stringify(T)), 1e6);
+  assert.equal(R.passo, 'carta'); assert.equal(R.posti.length, 2); assert.equal(R.scade, 1e6 + 60000);
+  assert.equal(V.passo(R, 1e6 + 5000), false, 'nessuna penalità per la ricarica');
+});

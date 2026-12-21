@@ -168,7 +168,8 @@ export function passo(T, t) {
 // Dopo una ricarica della pagina di chi ha creato il tavolo: gli altri rientrano da soli.
 export function riprendi(T, t) {
   T.coda = [];
-  if (T.telefono) { T.scade = T.scade && t + 2000; return T }
+  // un telefono solo: si riparte da dov'eravate, con il tempo intero, così nessuno beve per una pagina ricaricata
+  if (T.telefono) { T.scade = T.scade && t + (T.passo === 'carta' ? T.imp.tempo * 1000 : TEMPI[T.passo] || TEMPI.scegli); return T }
   if (T.fase === 'sala' || T.fase === 'fine') { T.posti = []; return T }
   for (const p of T.posti) p.via = true;
   if (T.passo === 'nhm') T.risposte = {};

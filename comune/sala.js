@@ -230,6 +230,7 @@ export function avviaTavolo(cfg) {
     addEventListener('beforeunload', e => { if (!ok && altri()) { e.preventDefault(); e.returnValue = '' } });
     $('esci').onclick = e => { if (altri() && !confirm('Se esci il tavolo si ferma per tutti. Potrai riprenderlo dalla home entro 5 minuti. Uscire?')) e.preventDefault(); else ok = true };
   }
-  telefono || leggi('fg-nome') ? inizia() : chiediNome();
+  // dopo che il file del gioco è stato letto tutto: una partita ripresa si disegna subito, e disegna() usa ciò che lì è scritto più sotto
+  queueMicrotask(() => { telefono || leggi('fg-nome') ? inizia() : chiediNome() });
   return ctx;
 }

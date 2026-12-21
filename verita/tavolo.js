@@ -1,5 +1,5 @@
-import { avviaTavolo, $, esc, colori, avatar, metti } from '../comune/sala.js?v=7';
-import * as M from './motore.js?v=4';
+import { avviaTavolo, $, esc, colori, avatar, metti } from '../comune/sala.js?v=8';
+import * as M from './motore.js?v=5';
 
 const schema = [
   { k: 'tipi', t: 'Carte in gioco', scelte: [['tutti', 'Verità, obbligo e non ho mai'], ['vo', 'Solo verità e obbligo'], ['nhm', 'Solo non ho mai']] },
