@@ -141,7 +141,14 @@ $('creaTombola').onclick = () => { salvaNome(); location.href = TOMBOLA + '#host
 $('creaBj').onclick = () => { salvaNome(); location.href = 'blackjack/#tavolo-' + nuovoCodice('B') + '-nuovo' };
 $('creaPk').onclick = () => { salvaNome(); location.href = 'poker/#tavolo-' + nuovoCodice('P') + '-nuovo' };
 $('creaVr').onclick = () => { salvaNome(); location.href = 'verita/#tavolo-' + nuovoCodice('V') + '-nuovo' };
-$('telVr').onclick = () => { location.href = 'verita/#telefono' };
+$('telVr').onclick = () => { location.href = 'verita/#telefono-nuovo' };
+// la partita con un telefono solo, se è rimasta a metà nelle ultime 3 ore; il tasto del gioco ne apre sempre una nuova
+let tel = null; try { tel = JSON.parse(leggi('fg-vr-TELEFONO')) } catch { /* illeggibile */ }
+if (tel?.fase === 'gioco' && Date.now() - tel.visto < 3 * 3600000) {
+  const b = document.createElement('button'); b.textContent = 'Riprendi obbligo o verità su questo telefono'; b.onclick = () => { location.href = 'verita/#telefono' }; $('riprendi').append(b);
+}
+// tornando indietro il telefono può mostrare la home di prima: si ricarica, così l'elenco è giusto
+addEventListener('pageshow', e => { if (e.persisted) location.reload() });
 // le partite vuote da più di 5 minuti si cancellano; la tombola fa lo stesso con le sue
 pulisciVecchie();
 let ultimaT = leggi(KT + '-host'); try { if (ultimaT && !(Date.now() - (JSON.parse(leggi(KT + '-vivo-' + ultimaT)) || 0) < 5 * 60000)) ultimaT = '' } catch { ultimaT = '' }

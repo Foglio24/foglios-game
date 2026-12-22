@@ -68,18 +68,18 @@ const dialoghi = (regole, termina) => `
 
 // cfg: gioco, lettera, titolo, M (motore), chiave (memoria del tavolo), ultimo, minimo (giocatori per iniziare),
 // schema (impostazioni: {k, t, scelte: [[valore, testo]]} oppure {k, t, si: true} per una casella), riassunto(imp) → righe, regole (html), disegna(v, prima)
-// cfg.telefono: il gioco si può fare anche con un telefono solo che passa di mano (indirizzo #telefono):
+// cfg.telefono: il gioco si può fare anche con un telefono solo che passa di mano (indirizzo #telefono, o #telefono-nuovo per ripartire da zero):
 // niente rete né codice, i nomi si scrivono nella sala e la pagina agisce per chi ha il turno (giocatore '*').
 // cfg.testi: { nuova, termina } per le domande di conferma del menu.
 export function avviaTavolo(cfg) {
   const { gioco, lettera, M, chiave, ultimo, minimo, schema, riassunto, regole, disegna } = cfg;
-  const telefono = !!cfg.telefono && location.hash === '#telefono', IO = telefono ? '*' : 'locale';
-  const via = telefono ? [, 'tavolo', 'TELEFONO', ''] : new RegExp(`^#(tavolo|gioca)-(${lettera}[A-Z]{6})(-nuovo)?$`).exec(location.hash);
+  const telefono = !!cfg.telefono && /^#telefono(-nuovo)?$/.test(location.hash), IO = telefono ? '*' : 'locale';
+  const via = telefono ? [, 'tavolo', 'TELEFONO', location.hash.slice(9)] : new RegExp(`^#(tavolo|gioca)-(${lettera}[A-Z]{6})(-nuovo)?$`).exec(location.hash);
   if (!via) { location.replace('../'); return {} }
   const [, ruolo, codice, nuovo] = via, banco = ruolo === 'tavolo';
   document.body.classList.toggle('telefono', telefono);
   // «nuovo» vale una volta sola: ricaricando, il tavolo si riprende
-  if (nuovo) history.replaceState(null, '', '#tavolo-' + codice);
+  if (nuovo) history.replaceState(null, '', telefono ? '#telefono' : '#tavolo-' + codice);
   addEventListener('hashchange', () => location.reload());
 
   let nome = pulisci(leggi('fg-nome') || ''), T = null, rete = null, v = null, fine = 0, durata = 1, visto = '';
@@ -106,9 +106,11 @@ export function avviaTavolo(cfg) {
     $('live').dataset.k = k; $('live').textContent = { wait: 'Collegamento…', on: banco ? 'Tavolo aperto' : 'Collegato', off: 'Non collegato' }[k];
     $('live').title = $('live').textContent; $('conn').hidden = !testo; if ($('conn').textContent !== testo) $('conn').textContent = testo;
   }
-  function cambiato() { scrivi(chiave + codice, JSON.stringify(T)); rete.diffondi(); mostra(M.vista(T, IO, Date.now())) }
+  function cambiato() { if (telefono) T.visto = Date.now(); scrivi(chiave + codice, JSON.stringify(T)); rete.diffondi(); mostra(M.vista(T, IO, Date.now())) }
   function iniziaTelefono() {
-    let salvato = null; try { salvato = JSON.parse(leggi(chiave + codice)) } catch { /* illeggibile: si riparte */ }
+    // ricaricando si continua; una partita lasciata lì da più di 3 ore non torna più
+    let salvato = null; if (!nuovo) try { salvato = JSON.parse(leggi(chiave + codice)) } catch { /* illeggibile: si riparte */ }
+    if (!(Date.now() - salvato?.visto < 3 * 3600000)) salvato = null;
     T = salvato?.v === 2 && salvato.telefono ? M.riprendi(salvato, Date.now()) : M.creaTavolo(impSalvate(), { telefono: true });
     rete = { diffondi() {} };
     suStato('on', ''); $('live').textContent = $('live').title = 'Un telefono solo';

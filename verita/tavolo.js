@@ -1,4 +1,4 @@
-import { avviaTavolo, $, esc, colori, avatar, metti } from '../comune/sala.js?v=8';
+import { avviaTavolo, $, esc, colori, avatar, metti } from '../comune/sala.js?v=9';
 import * as M from './motore.js?v=5';
 
 const schema = [
