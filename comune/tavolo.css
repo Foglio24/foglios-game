@@ -105,7 +105,7 @@ dialog summary{cursor:pointer;font-weight:700}
 dialog .qr{justify-self:center;background:#fff;padding:12px;border-radius:12px}dialog .qr img,dialog .qr canvas{width:min(220px,56vw);height:auto;display:block}
 a.bottone{display:grid;place-items:center;min-height:52px;border-radius:12px;text-decoration:none;font-weight:700}
 a.bottone.pieno{background:var(--red);color:#fff;box-shadow:0 5px 0 #7d0f18}
-a.bottone.wa{background:#0b6e4f;color:#fff;box-shadow:0 5px 0 #06452f;padding:0 18px}a.bottone.wa:active{transform:translateY(4px);box-shadow:0 1px 0 #06452f}
+a.bottone.wa{width:100%;background:#0b6e4f;color:#fff;box-shadow:0 5px 0 #06452f;padding:0 18px}a.bottone.wa:active{transform:translateY(4px);box-shadow:0 1px 0 #06452f}
 
 /* carte di cartoncino; il dorso è rosso con la cornice crema */
 .carta{--w:var(--c,54px);width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.12);background:linear-gradient(160deg,#fffaf0,var(--paper) 60%,#f3e4c4);color:#2b1d14;position:relative;flex:none;
