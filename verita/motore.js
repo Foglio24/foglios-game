@@ -37,7 +37,12 @@ export function siede(T, pid, nome, t = 0) {
   const c = T.conti[pid] ||= { nome, punti: 0, sorsi: 0, fatti: 0, passati: 0 };
   c.nome = nome;
   const i = indice(T, pid);
-  if (i >= 0) { T.posti[i].via = false; T.giro++; return true }
+  if (i >= 0) {
+    const era = T.posti[i].via; T.posti[i].via = false; T.giro++;
+    // chi rientra nel suo turno ha di nuovo il tempo per giocare
+    if (era && t && T.fase === 'gioco' && i === T.turno && (T.passo === 'scegli' || T.passo === 'carta')) T.scade = t + (T.passo === 'carta' ? T.imp.tempo * 1000 : TEMPI.scegli);
+    return true;
+  }
   if (T.posti.length >= POSTI) { if (!T.coda.includes(pid)) T.coda.push(pid); T.giro++; return false }
   T.posti.push({ pid, via: false }); T.giro++; return true;
 }
@@ -82,14 +87,14 @@ function apriTurno(T, t) {
 }
 function scegli(T, tipo, t) {
   T.carta = pesca(T, tipo);
-  if (tipo === 'nonhomai') { T.passo = 'nhm'; T.risposte = {}; T.scade = t + TEMPI.nhm }
+  if (tipo === 'nonhomai') { T.passo = 'nhm'; T.risposte = {}; T.scade = T.telefono ? 0 : t + TEMPI.nhm } // con un telefono solo si aspetta «Conferma»
   else { T.passo = 'carta'; T.scade = t + (tocca(T)?.via ? TEMPI.assente : T.imp.tempo * 1000) }
 }
 function chiudiCarta(T, t, fatto, risposta = '', scaduto = false) {
   const p = tocca(T), c = conto(T, p.pid), tipo = T.carta.tipo;
   if (fatto) { c.punti += PUNTI[tipo]; c.fatti++ }
   else { c.sorsi += SORSI[tipo]; c.passati++ }
-  T.esito = { tipo, chi: p.pid, fatto, scaduto, risposta: tipo === 'verita' && fatto ? String(risposta || '').trim().slice(0, 200) : '', sorsi: fatto ? 0 : SORSI[tipo], punti: fatto ? PUNTI[tipo] : 0 };
+  T.esito = { tipo, chi: p.pid, fatto, scaduto, risposta: tipo === 'verita' && fatto ? (typeof risposta === 'string' ? risposta : '').trim().slice(0, 200) : '', sorsi: fatto ? 0 : SORSI[tipo], punti: fatto ? PUNTI[tipo] : 0 };
   T.passo = 'esito'; T.scade = t + TEMPI.esito;
 }
 // conta: false quando il giro si chiude perché è uscito qualcuno e hanno risposto tutti gli altri

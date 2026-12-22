@@ -6,7 +6,8 @@ body.impostore{--tipo:#a3245f}body.lupus{--tipo:#2f3d96}body.dadi{--tipo:#a8431f
 .grande-carta .testo strong{font:400 clamp(28px,5.2dvh,46px)/1.12 var(--slab);color:var(--tipo);overflow-wrap:anywhere}
 button.grande-carta{padding:0;border-radius:20px;font:inherit}
 button.grande-carta:not(.coperta){display:grid;text-align:center}
-button.grande-carta.coperta .testo small{color:#ffffffd9;text-shadow:none;font-family:Rubik,system-ui,sans-serif}
+.grande-carta.coperta .testo strong{color:#fff}
+.grande-carta.coperta .testo small{color:#ffffffd9;text-shadow:none;font-family:Rubik,system-ui,sans-serif}
 button.grande-carta:active{transform:scale(.985)}
 .punti li.fuori{opacity:.5}.punti li.fuori b{text-decoration:line-through}
 .punti li small{font-size:12px;line-height:1.2;color:var(--soft);font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.punti li.turno small{color:inherit}

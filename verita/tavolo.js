@@ -1,5 +1,5 @@
-import { avviaTavolo, $, esc, colori, avatar, metti } from '../comune/sala.js?v=10';
-import * as M from './motore.js?v=5';
+import { avviaTavolo, $, esc, colori, avatar, metti } from '../comune/sala.js?v=11';
+import * as M from './motore.js?v=6';
 
 const schema = [
   { k: 'tipi', t: 'Carte in gioco', scelte: [['tutti', 'Verità, obbligo e non ho mai'], ['vo', 'Solo verità e obbligo'], ['nhm', 'Solo non ho mai']] },
@@ -28,6 +28,7 @@ const NOMI = { verita: 'Verità', obbligo: 'Obbligo', nonhomai: 'Non ho mai' };
 let v = null, inviato = -1, vista = '', segnati = new Set(), toccava = false, tinte = [];
 const ctx = avviaTavolo({
   gioco: 'verita', lettera: 'V', titolo: 'Obbligo o verità', M, chiave: 'fg-vr-', ultimo: 'fg-ultimo-vr', minimo: 2, schema, riassunto, regole, disegna,
+  suono: (v, p) => v.carta && v.carta.testo !== p.carta?.testo ? 'carta' : v.passo === 'esito' && p.passo !== 'esito' ? 'passo' : '',
   telefono: true, testi: { nuova: 'Tornare alla sala d\'attesa? La partita riparte da capo con i punti azzerati.', termina: 'Terminare la partita adesso e vedere la classifica?' }
 });
 
@@ -77,10 +78,10 @@ function disegna(x, prima) {
   let msg = '';
   if (v.fase === 'fine') msg = 'Partita finita!';
   else if (v.passo === 'scegli' && mio) msg = tel ? `Passa il telefono ${a_(chi)} ${chi}` : 'Tocca a te: scegli!';
-  else if (v.passo === 'nhm') msg = tel ? 'Chi l\'ha fatto? Toccate i nomi' : v.mia === null ? 'Tu l\'hai mai fatto?' : `Aspettiamo gli altri (${v.posti.filter(p => p.risposto).length} di ${v.posti.filter(p => !p.via).length})`;
+  else if (v.passo === 'nhm') msg = tel ? 'Chi l\'ha fatto? Toccate i nomi' : v.puo.nhm && v.mia === null ? 'Tu l\'hai mai fatto?' : `Aspettiamo gli altri (${v.posti.filter(p => p.risposto).length} di ${v.posti.filter(p => !p.via).length})`;
   else if (v.passo === 'attesa') msg = 'Non c\'è nessuno al tavolo';
   if ($('msg').textContent !== msg) $('msg').textContent = msg;
-  $('msg').classList.toggle('io', v.passo === 'scegli' && mio || !tel && v.passo === 'nhm' && v.mia === null);
+  $('msg').classList.toggle('io', v.passo === 'scegli' && mio || !tel && v.passo === 'nhm' && v.puo.nhm && v.mia === null);
   // i giocatori: colore, nome, punti e sorsi
   const si = new Set(v.esito?.si || []), bere = v.imp.sorsi ? 'sorsi' : 'pen';
   metti($('punti'), v.fase === 'fine' ? '' : v.posti.map((p, i) => `<li class="${i === v.turno && v.carta?.tipo !== 'nonhomai' ? 'turno' : ''}${p.risposto ? ' fatto' : ''}${si.has(i) ? ' beve' : ''}${p.via ? ' assente' : ''}">${volto(i)}<b>${esc(p.nome)}</b>
@@ -88,7 +89,7 @@ function disegna(x, prima) {
   if (!prima || prima.turno !== v.turno || prima.fase !== v.fase) { // chi ha il turno resta in vista anche se la fila scorre
     const f = $('punti'), li = f.children[v.turno]; if (li) f.scrollTo({ left: li.offsetLeft - (f.clientWidth - li.offsetWidth) / 2, top: li.offsetTop - (f.clientHeight - li.offsetHeight) / 2 });
   }
-  const tocca = !tel && v.fase === 'gioco' && ((v.passo === 'scegli' || v.passo === 'carta') && mio || v.passo === 'nhm' && v.mia === null);
+  const tocca = !tel && v.fase === 'gioco' && ((v.passo === 'scegli' || v.passo === 'carta') && mio || v.passo === 'nhm' && v.puo.nhm && v.mia === null);
   if (tocca && !toccava) try { navigator.vibrate?.(200) } catch { /* su iPhone non c'è */ }
   toccava = tocca; ctx.tocca = tocca;
   document.title = tocca ? 'Tocca a te! Obbligo o verità' : 'Obbligo o verità';

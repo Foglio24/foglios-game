@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Foglio's Game">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="comune/stile.css?v=2">
+<link rel="stylesheet" href="comune/stile.css?v=3">
 <style>
 main{max-width:1120px;margin:0 auto;padding:40px 24px 48px 72px;position:relative}
 main::before{content:"";position:absolute;left:47px;top:0;bottom:0;border-left:2px solid var(--margine)}
@@ -98,8 +98,8 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
         </li>
         <li class="gioco impostore">
           <div class="fig" aria-hidden="true"><div class="carta"><b>sì</b></div><div class="carta"><b>sì</b></div><div class="carta r"><b>?</b></div></div>
-          <div><h3>L'impostore</h3><p>Tutti conoscono la parola segreta tranne uno. Indizi, sospetti, voto: chi sta bluffando?</p><p class="etich"><span>Da 3 a 12 giocatori</span><span>Più di 700 parole</span></p></div>
-          <button id="creaIm">Crea tavolo</button>
+          <div><h3>L'impostore</h3><p>Tutti conoscono la parola segreta tranne uno. Indizi, sospetti, voto: chi sta bluffando?</p><p class="etich"><span>Da 3 a 12 giocatori</span><span>Più di 700 parole</span><span>Anche con un telefono solo</span></p></div>
+          <div class="due"><button id="creaIm">Crea tavolo</button><button id="telIm" class="leggero">Un telefono solo</button></div>
         </li>
         <li class="gioco lupus">
           <div class="fig" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#f7d774"/><path d="M10 14l16 16h28L70 14l-1 30-10 12-9 16H30L21 56 11 44z" fill="#232b5e"/><path d="M22 41l12 5-3 5zM58 41l-12 5 3 5z" fill="#f7b92f"/><path d="M34 63h12l-6 7z" fill="#f7d774"/></svg></div>
@@ -151,8 +151,8 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
   <p class="nota">Chi crea la partita tiene la pagina aperta fino alla fine: è il suo dispositivo a collegare gli altri. Una partita rimasta vuota per 5 minuti si cancella da sola. Le fiches sono finte e non valgono denaro.</p>
 </main>
 <script type="module">
-import { creaItaliane } from './comune/italiane.js?v=1';
-import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=5';
+import { creaItaliane } from './comune/italiane.js?v=2';
+import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=6';
 const $ = id => document.getElementById(id);
 // La tombola ha la sua pagina e il suo codice: da qui si apre soltanto, senza toccarla.
 const TOMBOLA = 'https://foglio24.github.io/tombola-capodanno/', KT = 'tombola-capodanno-v1';
@@ -185,11 +185,13 @@ const GIOCHI = [['V', 'vr', 'obbligo o verità'], ['T', 'im', 'l\'impostore'], [
 for (const [l, k] of GIOCHI) $('crea' + k[0].toUpperCase() + k[1]).onclick = () => { salvaNome(); location.href = `${LETTERE[l]}/#tavolo-${nuovoCodice(l)}-nuovo` };
 const mazzo = creaItaliane(); for (const d of document.querySelectorAll('[data-it]')) d.outerHTML = mazzo.carta(d.dataset.it, '').replace(/ nuova" style="[^"]*"/, '"');
 // si cancella qui quella di prima, e l'indirizzo resta lo stesso: così funziona anche se il telefono ha ancora in memoria una pagina del gioco meno recente
-$('telVr').onclick = () => { try { localStorage.removeItem('fg-vr-TELEFONO') } catch { /* memoria bloccata */ } location.href = 'verita/#telefono' };
 // la partita con un telefono solo, se è rimasta a metà nelle ultime 3 ore; il tasto del gioco ne apre sempre una nuova
-let tel = null; try { tel = JSON.parse(leggi('fg-vr-TELEFONO')) } catch { /* illeggibile */ }
-if (tel?.fase === 'gioco' && Date.now() - tel.visto < 3 * 3600000) {
-  const b = document.createElement('button'); b.textContent = 'Riprendi obbligo o verità su questo telefono'; b.onclick = () => { location.href = 'verita/#telefono' }; $('riprendi').append(b);
+for (const [k, via, nome] of [['vr', 'verita', 'obbligo o verità'], ['im', 'impostore', 'l\'impostore']]) {
+  $('tel' + k[0].toUpperCase() + k[1]).onclick = () => { try { localStorage.removeItem(`fg-${k}-TELEFONO`) } catch { /* memoria bloccata */ } location.href = via + '/#telefono' };
+  let tel = null; try { tel = JSON.parse(leggi(`fg-${k}-TELEFONO`)) } catch { /* illeggibile */ }
+  if (tel?.fase === 'gioco' && Date.now() - tel.visto < 3 * 3600000) {
+    const b = document.createElement('button'); b.textContent = `Riprendi ${nome} su questo telefono`; b.onclick = () => { location.href = via + '/#telefono' }; $('riprendi').append(b);
+  }
 }
 // tornando indietro il telefono può mostrare la home di prima: si ricarica, così l'elenco è giusto
 addEventListener('pageshow', e => { if (e.persisted) location.reload() });

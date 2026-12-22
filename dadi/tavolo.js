@@ -1,6 +1,6 @@
-import { avviaTavolo, $, esc, metti, avatar } from '../comune/sala.js?v=10';
-import { salotto, bott, plur, a_, volto } from '../comune/gruppo.js?v=1';
-import * as M from './motore.js?v=1';
+import { avviaTavolo, $, esc, metti, avatar } from '../comune/sala.js?v=11';
+import { salotto, bott, plur, a_, volto } from '../comune/gruppo.js?v=2';
+import * as M from './motore.js?v=2';
 
 const schema = [
   { k: 'dadi', t: 'Dadi a testa', scelte: [[3, '3 dadi: partita veloce'], [4, '4 dadi'], [5, '5 dadi (classico)']] },
@@ -15,6 +15,7 @@ const regole = `<li>Tutti tirano i dadi. Ognuno vede solo i suoi.</li><li>A turn
 
 const G = salotto('Bugiardo con i dadi');
 const ctx = avviaTavolo({ gioco: 'dadi', lettera: 'D', titolo: 'Bugiardo con i dadi', M, chiave: 'fg-da-', ultimo: 'fg-ultimo-da', minimo: 2, schema, riassunto, regole, disegna,
+  suono: (v, p) => v.passo === 'lancio' && p.mano !== v.mano ? 'dadi' : v.passo !== p.passo ? 'passo' : '',
   testi: { nuova: 'Tornare alla sala d\'attesa? La partita riparte da capo.', termina: 'Terminare la partita adesso? Vince chi ha più dadi.' } });
 G.collega(ctx);
 let q = 1, f = 2;

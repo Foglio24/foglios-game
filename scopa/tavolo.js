@@ -1,7 +1,7 @@
-import { avviaTavolo, $, metti } from '../comune/sala.js?v=10';
-import { nomeCarta, cartina } from '../comune/italiane.js?v=1';
-import { banchetto, schemaGiocatori, righeGiocatori, a_ } from '../comune/tavolo-carte.js?v=1';
-import * as M from './motore.js?v=1';
+import { avviaTavolo, $, metti } from '../comune/sala.js?v=11';
+import { nomeCarta, cartina } from '../comune/italiane.js?v=2';
+import { banchetto, schemaGiocatori, righeGiocatori, a_ } from '../comune/tavolo-carte.js?v=2';
+import * as M from './motore.js?v=2';
 
 const schema = [...schemaGiocatori,
   { k: 'punti', t: 'La partita finisce', scelte: [[0, 'dopo una smazzata'], [11, 'a 11 punti'], [21, 'a 21 punti']] },
@@ -26,6 +26,7 @@ function piano() {
     const c = v.conta, fine = v.fase === 'fine';
     return B.conto(fine ? 'Com\'è finita' : `Smazzata ${v.mano}`, [['Carte', c.carte, c.vince.carte], ['Denari', c.denari, c.vince.denari], ['Settebello', c.carte.map((_, i) => i === c.vince.settebello ? 'sì' : 'no'), c.vince.settebello], ['Primiera', c.prim.map(x => x || 'non c\'è'), c.vince.primiera], ['Scope', c.scope, -1]], ['Punti', v.tot.map((t, i) => `${t}${c.punti[i] ? ` (+${c.punti[i]})` : ''}`)], fine ? v.vincitori : []);
   }
+  if (v.fase === 'fine') return B.conto('Com\'è finita', [], ['Punti', v.tot], v.vincitori); // terminata a metà smazzata
   const puoi = new Set(B.su && v.turno === v.io ? M.prese(v.tavola, B.su).flat() : []);
   const carte = v.tavola.map(c => B.carte.carta(c, 't', { classe: m?.presa.includes(c) ? 'presa' : puoi.has(c) ? 'puoi' : '' })).join('') + (m ? B.carte.carta(m.c, 't', { classe: 'giocata' }) : '');
   const q = v.tavola.length + !!m;

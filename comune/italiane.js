@@ -1,3 +1,4 @@
+import { suona } from './suoni.js?v=1';
 // Il mazzo italiano, disegnato: 40 carte senza immagini da scaricare. I semi stanno una volta sola nella pagina e le carte li richiamano.
 export const SEMI = { d: 'denari', c: 'coppe', s: 'spade', b: 'bastoni' };
 const NOMI = ['', 'asso', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'fante', 'cavallo', 're'];
@@ -41,6 +42,7 @@ export function creaItaliane(passo = 90) {
     giro() { r = 0 },
     carta(c, id, { mezzo, tasto, classe = '' } = {}) {
       const chiave = id + (c || ''), nuova = !viste.has(chiave); viste.add(chiave);
+      if (nuova) suona('carta', r * passo);
       const a = `${classe ? ' ' + classe : ''}${nuova ? ` nuova" style="animation-delay:${r++ * passo}ms` : ''}`;
       if (!c) return `<div class="carta dorso${a}" role="img" aria-label="carta coperta"></div>`;
       return tasto ? `<button data-c="${c}" class="carta it${a}" aria-label="${nomeCarta(c)}">${disegno(c, mezzo)}</button>` : `<div class="carta it${a}" role="img" aria-label="${nomeCarta(c)}">${disegno(c, mezzo)}</div>`;

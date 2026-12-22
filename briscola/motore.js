@@ -1,5 +1,5 @@
 // Briscola in 2, 3 o 4 (a coppie). I posti vuoti li prende la CPU. Motore puro: niente pagina, rete o orologio.
-import { mazzoItaliano, pulitore, val, seme, vai, tavoloCarte, squadra, nSquadre, pronto } from '../comune/base.js?v=1';
+import { mazzoItaliano, pulitore, val, seme, vai, tavoloCarte, squadra, nSquadre, pronto } from '../comune/base.js?v=2';
 export const SCELTE = { giocatori: [2, 3, 4], coppie: ['ordine', 'caso'], vittorie: [1, 2, 3], tempo: [20, 40, 90] };
 export const IMP = { giocatori: 2, coppie: 'ordine', vittorie: 2, tempo: 40 };
 export const TEMPI = { presa: 1900, conta: 15000 };

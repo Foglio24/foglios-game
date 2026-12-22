@@ -43,11 +43,11 @@ const conto = (T, pid) => T.conti[pid];
 const seduto = (T, pid) => T.posti.find(p => p.pid === pid);
 const nuovoPosto = pid => ({ pid, via: false, puntata: 0, mani: [], assic: null, assicNetto: 0 });
 
-export function siede(T, pid, nome) {
+export function siede(T, pid, nome, t = 0) {
   const c = T.conti[pid] ||= { nome, fiches: T.imp.fiches, ricariche: 0, ultima: Math.max(lim(T).min, 100) };
   c.nome = nome;
   const p = seduto(T, pid);
-  if (p) { p.via = false; return }
+  if (p) { if (p.via && t && T.fase === 'gioco' && T.posti[T.turno?.p] === p) T.scade = t + tempo(T); p.via = false; return }
   if (!T.coda.includes(pid)) T.coda.push(pid);
   if (T.fase === 'puntate' || T.fase === 'sala') riempi(T);
 }
@@ -165,6 +165,8 @@ export function passo(T, t) {
     if (scaduto) { distribuisci(T, t); return true }
     return false;
   }
+  // tavolo appena ripreso: si aspetta che gli altri rientrino
+  if (T.fermo) { if (t < T.fermo && T.fase === 'assicurazione' && T.posti.some(p => p.via)) return false; T.fermo = 0 }
   if (T.fase === 'assicurazione') { if (!scaduto && !tuttiRisposto(T)) return false; sbircia(T, t); return true }
   if (!scaduto) return false;
   if (T.fase === 'gioco') { const x = T.turno; T.posti[x.p].mani[x.m].stato = 'sta'; avanza(T, t); return true }
@@ -201,7 +203,7 @@ export function riprendi(T, t) {
   T.coda = [];
   if (T.fase === 'sala') { T.posti = []; return T }
   if (T.fase === 'puntate') { for (const p of T.posti) conto(T, p.pid).fiches += p.puntata; T.posti = []; T.scade = 0 }
-  else { for (const p of T.posti) p.via = true; T.scade = t + 15000 }
+  else { for (const p of T.posti) p.via = true; T.scade = T.fermo = t + 15000 }
   return T;
 }
 export function azzera(T) {

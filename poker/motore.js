@@ -89,11 +89,13 @@ const nuovoPosto = pid => ({ pid, via: false, stato: 'fuori', carte: [], puntata
 const inMano = p => p.stato === 'attivo' || p.stato === 'allin';
 const riempi = T => { while (T.coda.length && T.posti.length < POSTI) T.posti.push(nuovoPosto(T.coda.shift())) };
 
-export function siede(T, pid, nome) {
-  const c = T.conti[pid] ||= { nome, fiches: T.imp.fiches, ricariche: 0, zero: 0 };
+export function siede(T, pid, nome, t = 0) {
+  // quando non si può più ricaricare chi arriva guarda e basta: se no un eliminato rientrerebbe da un'altra scheda
+  const tardi = T.fase === 'fine' || T.fase !== 'sala' && T.mano > 0 && !puoRicaricare(T, t);
+  const c = T.conti[pid] ||= { nome, fiches: tardi ? 0 : T.imp.fiches, ricariche: 0, zero: 0 };
   c.nome = nome;
   const i = indice(T, pid);
-  if (i >= 0) { T.posti[i].via = false; return }
+  if (i >= 0) { if (T.posti[i].via && t && T.fase === 'gioco' && T.turno === i && !T.corsa) T.scade = t + tempo(T); T.posti[i].via = false; return }
   if (!T.coda.includes(pid)) T.coda.push(pid);
   riempi(T); // chi arriva a mano iniziata si siede e gioca dalla prossima
 }
@@ -116,13 +118,22 @@ function metti(T, p, x) {
   return x;
 }
 const pronti = T => T.posti.filter(p => !p.via && conto(T, p.pid).fiches > 0);
+// Tavolo pieno e in coda c'è chi ha fiches: chi le ha finite e non può ricaricare gli lascia il posto, e guarda dalla coda.
+function libera(T, t) {
+  if (puoRicaricare(T, t)) return;
+  for (let k = T.coda.filter(x => conto(T, x)?.fiches > 0).length; k > 0 && T.posti.length >= POSTI; k--) {
+    const i = T.posti.findIndex(p => !conto(T, p.pid).fiches); if (i < 0) return;
+    const [p] = T.posti.splice(i, 1); sistemaIndici(T, i); T.coda.push(p.pid);
+    const w = T.coda.findIndex(x => conto(T, x)?.fiches > 0); T.posti.push(nuovoPosto(T.coda.splice(w, 1)[0]));
+  }
+}
 
 function nuovaMano(T, t) {
   // il bottone passa al prossimo che resta al tavolo con delle fiches
   const n = T.posti.length; let prossimo = null;
   for (let k = 1; k <= n && !prossimo; k++) { const p = T.posti[((T.bottone < 0 ? n - 1 : T.bottone) + k) % n]; if (!p.via && conto(T, p.pid).fiches > 0) prossimo = p.pid }
   T.posti = T.posti.filter(p => !p.via).map(p => nuovoPosto(p.pid));
-  riempi(T);
+  riempi(T); libera(T, t);
   for (const p of T.posti) p.stato = conto(T, p.pid).fiches > 0 ? 'attivo' : 'fuori';
   T.giro++; T.esito = null; T.tavola = []; T.corsa = false; T.turno = -1; T.sb = T.bb = -1;
   if (T.posti.filter(p => p.stato === 'attivo').length < 2) { for (const p of T.posti) p.stato = 'fuori'; T.fase = 'attesa'; T.scade = 0; T.bottone = indice(T, prossimo); return }
@@ -145,8 +156,10 @@ function avanza(T, t, da) {
   if (T.posti.filter(inMano).length === 1) return chiudi(T, t);
   const altri = T.posti.filter(p => p.stato === 'attivo');
   const i = dopo(T, da, p => deveParlare(T, p));
-  // nessuno deve più parlare, oppure è rimasto uno solo con fiches e ha già pareggiato
-  if (i < 0 || altri.length === 1 && altri[0].puntata >= T.alto) return fineGiro(T, t);
+  // nessuno deve più parlare, oppure è rimasto uno solo con fiches e ha già coperto quello che gli altri hanno messo davvero
+  // (un grande buio all-in può valere meno del buio intero)
+  const messo = Math.max(0, ...T.posti.filter(p => inMano(p) && p !== altri[0]).map(p => p.puntata));
+  if (i < 0 || altri.length === 1 && altri[0].puntata >= messo) return fineGiro(T, t);
   T.turno = i; T.scade = t + (T.posti[i].via ? TEMPI.assente : tempo(T));
 }
 function fineGiro(T, t) {
@@ -225,6 +238,11 @@ export function passo(T, t) {
     if (vivi.length <= 1) { T.fase = 'fine'; T.vincitore = vivi[0]?.[0] || null; T.scade = 0; T.turno = -1; T.giro++; for (const p of T.posti) p.stato = 'fuori'; return true }
   }
   if (T.fase === 'attesa') {
+    if (T.coda.length && T.posti.length >= POSTI && pronti(T).length < 2) libera(T, t);
+    // torneo: se gli altri con delle fiches se ne sono andati, dopo un minuto vince chi è rimasto
+    if (pronti(T).length === 1 && T.mano && !puoRicaricare(T, t)) {
+      T.solo ||= t; if (t - T.solo > 60000) { T.solo = 0; T.fase = 'fine'; T.vincitore = pronti(T)[0].pid; T.scade = 0; T.turno = -1; T.giro++; return true }
+    } else T.solo = 0;
     if (pronti(T).length < 2) { if (!T.scade) return false; T.scade = 0; return true }
     if (!T.scade) { T.scade = t + TEMPI.attesa; return true }
     if (scaduto) { nuovaMano(T, t); return true }

@@ -1,6 +1,6 @@
 // Bugiardo con i dadi: ognuno vede solo i suoi. Si rilancia, oppure si dà del bugiardo a chi ha parlato prima.
 // Motore puro: niente pagina, rete o orologio.
-import { pulitore, aCaso, vai, sedie } from '../comune/base.js?v=1';
+import { pulitore, aCaso, vai, sedie } from '../comune/base.js?v=2';
 export const MINIMO = 2, POSTI = 8;
 export const SCELTE = { dadi: [3, 4, 5], jolly: [true, false], tempo: [20, 40, 90], sorsi: [true, false] };
 export const IMP = { dadi: 5, jolly: true, tempo: 40, sorsi: true };
@@ -15,7 +15,8 @@ const uguali = (T, f) => T.posti.reduce((s, p) => s + p.dadi.filter(d => d === f
 const tempo = (T, t) => t + (T.posti[T.turno].via ? TEMPI.assente : T.imp.tempo * 1000);
 const dopo = (T, i) => { do i = (i + 1) % T.posti.length; while (!T.posti[i].n); return i };
 
-export function siede(T, pid, n) { S.siede(T, pid, n) }
+// chi rientra nel suo turno ha di nuovo il tempo per giocare
+export function siede(T, pid, n, t = 0) { const p = T.posti.find(x => x.pid === pid), era = p?.via; S.siede(T, pid, n); if (era && t && T.fase === 'gioco' && T.passo === 'gioca' && T.posti[T.turno] === p) T.scade = tempo(T, t) }
 export function esce(T, pid, t) { const p = S.esce(T, pid); if (!p) return; if (T.passo === 'gioca' && T.posti[T.turno] === p) T.scade = Math.min(T.scade, t + TEMPI.assente); if (T.passo === 'scopre') pronti(T, t) }
 export const imposta = (T, imp) => { if (T.fase !== 'sala') return false; T.imp = pulisciImp({ ...T.imp, ...imp }); T.k++; return true };
 export function inizia(T, t = 0) {

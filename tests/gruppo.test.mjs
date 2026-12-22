@@ -77,3 +77,26 @@ test('dadi: chi sbaglia perde un dado, i dadi degli altri restano nascosti', () 
 test('dadi: ogni partita finisce, anche se nessuno tocca niente', () => {
   for (const n of [2, 5, 8]) for (const jolly of [true, false]) { const T = siedi(D, n, { jolly }); D.inizia(T, 0); let t = 0, j = 0; for (; j < 5000 && T.fase === 'gioco'; j++) { t = Math.max(t + 1, T.scade); assert.ok(D.passo(T, t)) } assert.equal(T.fase, 'fine'); assert.equal(new Set(T.fuori).size, n); assert.equal(D.vista(T, 'p0', t).classifica.length, n) }
 });
+test('impostore con un telefono solo: il telefono passa da tutti, si accusa insieme, si arriva alla fine', () => {
+  for (const n of [3, 6, 12]) for (let r = 0; r < 12; r++) {
+    const T = I.creaTavolo({ impostori: 2, manche: 3 }, { telefono: true }); for (let i = 0; i < n; i++) I.siede(T, 'g' + i, 'N' + i);
+    assert.ok(I.inizia(T, 0)); let t = 0;
+    for (let j = 0; j < 500 && T.fase === 'gioco'; j++) {
+      t += 1000; const v = I.vista(T, '*', t), a = (d, k = T.k) => I.azione(T, '*', { ...d, k }, t);
+      assert.ok(v.telefono);
+      if (T.passo === 'parola') {
+        const chi = T.gioca[T.passa]; assert.equal(v.posti[v.io].nome, 'N' + chi.slice(1)); assert.equal(v.ruolo.impostore, T.impostori.includes(chi));
+        const k = T.k; assert.ok(a({ a: 'visto' })); assert.ok(!a({ a: 'visto' }, k), 'un doppio tocco non salta nessuno');
+      } else {
+        if (T.passo !== 'indovina') assert.equal(v.ruolo, null);
+        if (T.passo === 'indizi') { assert.ok(!I.passo(T, t + 1e7), 'nessun tempo sugli indizi'); assert.ok(a({ a: 'indizio' })) }
+        else if (T.passo === 'discuti') assert.ok(a({ a: 'voto-pronto' }));
+        else if (T.passo === 'voto') assert.ok(a({ a: 'vota', chi: r % 3 ? T.posti.findIndex(p => p.pid === T.impostori[0]) : r % 2 ? -1 : 0 }));
+        else if (T.passo === 'indovina') assert.ok(a({ a: 'indovina', parola: T.opzioni[r % 6] }));
+        else assert.ok(a({ a: 'avanti' }));
+      }
+    }
+    assert.equal(T.fase, 'fine'); assert.equal(T.manche, 3);
+  }
+  const N = siedi(I, 3); I.inizia(N, 0); assert.ok(!I.azione(N, '*', { a: 'visto', k: N.k }, 1), 'nei tavoli normali * non esiste');
+});

@@ -1,7 +1,7 @@
 // Lupus in fabula: il narratore è il sito. Motore puro: niente pagina, rete o orologio.
 // Ognuno riceve solo ciò che il suo ruolo può sapere. Di notte tutti toccano un nome, anche i villici:
 // così guardando gli altri non si capisce chi sta agendo davvero.
-import { pulitore, caso, mescola, vai, sedie } from '../comune/base.js?v=1';
+import { pulitore, caso, mescola, vai, sedie } from '../comune/base.js?v=2';
 import * as R from './racconti.js?v=1';
 export const MINIMO = 6, POSTI = 16;
 export const SCELTE = { lupi: [0, 1, 2, 3], ruoli: ['base', 'tutti'], giorno: [60, 120, 180, 300], notte: [30, 45, 60], svela: [true, false], sorsi: [true, false] };
@@ -29,7 +29,7 @@ export function inizia(T, t = 0) {
   if (T.imp.ruoli === 'tutti') { carte.push('cacciatore'); if (n >= 8) carte.push('matto') }
   while (carte.length < n) carte.push('villico');
   const m = mescola(carte); T.ruoli = Object.fromEntries(pids.map((p, i) => [p, m[i]]));
-  Object.assign(T, { fase: 'gioco', vivi: [...pids], notte: 0, scelte: {}, voti: {}, pronti: [], visti: {}, morti: [], protetto: null, esito: null, racconto: '' });
+  Object.assign(T, { fase: 'gioco', vivi: [...pids], notte: 0, scelte: {}, voti: {}, pronti: [], visti: {}, morti: [], protetto: null, esito: null, racconto: '', fuga: '', ultimo: null, cacciatore: null });
   vai(T, 'ruolo', TEMPI.ruolo, t); return true;
 }
 export const ricomincia = T => { T.ruoli = {}; T.vivi = []; T.morti = []; T.scelte = {}; T.visti = {}; return S.allaSala(T) };
@@ -49,7 +49,7 @@ function alba(T, t) {
   if (colpito) muore(T, colpito, 'lupi');
   T.dopo = 'giorno'; T.pronti = []; vai(T, 'alba', TEMPI.alba, t);
 }
-function voto(T, tra, t) { T.voti = {}; T.tra = tra; vai(T, 'voto', TEMPI.voto, t) }
+function voto(T, tra, t) { T.voti = {}; T.fuga = ''; T.tra = tra; vai(T, 'voto', TEMPI.voto, t) }
 function spoglio(T, t) {
   const { c, primi } = conta(Object.values(T.voti)); T.spoglio = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([p, n]) => [p, n]);
   if (primi.length > 1 && !T.tra) { T.racconto = 'Voti pari: si rivota tra i più votati.'; return voto(T, primi, t) }
@@ -97,7 +97,8 @@ export function bersagli(T, pid) {
   const r = T.ruoli[pid];
   if (r === 'lupo') return T.vivi.filter(x => T.ruoli[x] !== 'lupo');
   if (r === 'guardia') return T.vivi.filter(x => x !== T.protetto);
-  if (r === 'veggente') return T.vivi.filter(x => x !== pid && !T.visti[x]);
+  // se li ha già visti tutti ne tocca uno qualsiasi: restare l'unico fermo lo farebbe scoprire
+  if (r === 'veggente') { const l = T.vivi.filter(x => x !== pid && !T.visti[x]); if (l.length) return l }
   return T.vivi.filter(x => x !== pid);
 }
 export function azione(T, pid, d, t) {
@@ -119,7 +120,7 @@ export function passo(T, t) {
   if (T.fase !== 'gioco') return false;
   // chi è sparito da un minuto e mezzo lascia il villaggio, se no la partita si blocca su di lui
   const via = ['notte', 'giorno'].includes(T.passo) && svegli(T).length && T.posti.find(p => p.via && p.da && t - p.da > TEMPI.sparito && vivo(T, p.pid));
-  if (via) { muore(T, via.pid, 'fuga'); T.fuga = di(T, R.FUGA, via.pid); delete T.scelte[via.pid]; T.k++; if (!vinto(T)) controlla(T, t); return true }
+  if (via) { muore(T, via.pid, 'fuga'); T.fuga = di(T, R.FUGA, via.pid); delete T.scelte[via.pid]; for (const x in T.scelte) if (T.scelte[x] === via.pid) delete T.scelte[x]; T.k++; if (!vinto(T)) controlla(T, t); return true }
   if (!T.scade || t < T.scade) return false;
   if (T.passo === 'ruolo') notte(T, t);
   else if (T.passo === 'notte') alba(T, t);
@@ -138,9 +139,11 @@ export function riprendi(T, t) {
 
 export function vista(T, pid, t) {
   const idx = p => T.posti.findIndex(x => x.pid === p), io = idx(pid), r = T.ruoli[pid] || null, v = vivo(T, pid), fine = T.fase === 'fine';
-  const gioca = T.fase !== 'sala' && !!r, lupo = r === 'lupo', spirito = gioca && !v; // chi è morto vede tutto
+  const gioca = T.fase !== 'sala' && !!r, lupo = r === 'lupo', spirito = gioca && !v;
+  // chi è morto vede tutto, ma il cacciatore solo dopo aver sparato
+  const vede = spirito && T.ultimo !== pid && T.cacciatore !== pid;
   const morto = Object.fromEntries(T.morti.map(m => [m.pid, m]));
-  const palese = p => fine || spirito || p === pid || lupo && T.ruoli[p] === 'lupo' || T.imp.svela && !!morto[p];
+  const palese = p => fine || vede || p === pid || lupo && T.ruoli[p] === 'lupo' || T.imp.svela && !!morto[p];
   return {
     imp: T.imp, fase: T.fase, passo: T.passo, k: T.k, resta: T.scade ? Math.max(0, T.scade - t) : 0, io, coda: T.coda.length, inCoda: T.coda.includes(pid), notte: T.notte,
     posti: T.posti.map(p => ({
@@ -155,7 +158,7 @@ export function vista(T, pid, t) {
     branco: lupo && T.passo === 'notte' ? lupi(T).filter(x => x !== pid).map(x => ({ chi: nome(T, x), scelta: T.scelte[x] ? idx(T.scelte[x]) : -1 })) : [],
     scoperto: r === 'veggente' && T.passo === 'notte' && T.scelte[pid] ? T.visti[T.scelte[pid]] : '', protetto: r === 'guardia' && T.protetto ? idx(T.protetto) : -1,
     ballottaggio: T.passo === 'voto' && !!T.tra, spoglio: T.passo === 'condanna' ? (T.spoglio || []).map(([p, n]) => [nome(T, p), n]) : [],
-    ultimo: ['alba', 'condanna'].includes(T.passo) && T.ultimo ? { chi: nome(T, T.ultimo), ruolo: T.imp.svela || fine || spirito ? T.ruoli[T.ultimo] : '' } : null,
+    ultimo: ['alba', 'condanna'].includes(T.passo) && T.ultimo ? { chi: nome(T, T.ultimo), ruolo: T.imp.svela || fine || vede || T.ultimo === pid ? T.ruoli[T.ultimo] : '' } : null,
     cacciatore: T.passo === 'cacciatore' ? idx(T.cacciatore) : -1, esito: T.esito,
     conteggio: T.fase === 'gioco' ? { vivi: T.vivi.length, lupi: Object.values(T.ruoli).filter(x => x === 'lupo').length } : null
   };

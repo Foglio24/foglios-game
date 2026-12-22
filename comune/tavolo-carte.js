@@ -1,6 +1,6 @@
 // Pezzi di pagina in comune tra briscola e scopa: chi gioca, le tue carte, la scelta della carta, la conta.
-import { $, esc, metti, avatar, colori } from './sala.js?v=10';
-import { creaItaliane, nomeCarta } from './italiane.js?v=1';
+import { $, esc, metti, avatar, colori } from './sala.js?v=11';
+import { creaItaliane, nomeCarta } from './italiane.js?v=2';
 
 export const a_ = x => /^a/i.test(x) ? 'ad' : 'a';
 export const schemaGiocatori = [

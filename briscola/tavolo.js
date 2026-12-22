@@ -1,7 +1,7 @@
-import { avviaTavolo, $, esc, metti } from '../comune/sala.js?v=10';
-import { SEMI, nomeCarta } from '../comune/italiane.js?v=1';
-import { banchetto, schemaGiocatori, righeGiocatori, a_ } from '../comune/tavolo-carte.js?v=1';
-import * as M from './motore.js?v=1';
+import { avviaTavolo, $, esc, metti } from '../comune/sala.js?v=11';
+import { SEMI, nomeCarta } from '../comune/italiane.js?v=2';
+import { banchetto, schemaGiocatori, righeGiocatori, a_ } from '../comune/tavolo-carte.js?v=2';
+import * as M from './motore.js?v=2';
 
 const schema = [...schemaGiocatori,
   { k: 'vittorie', t: 'Vince la partita chi', scelte: [[1, 'vince 1 mano'], [2, 'arriva a 2 mani vinte'], [3, 'arriva a 3 mani vinte']] },
@@ -28,6 +28,7 @@ function piano() {
     const fine = v.fase === 'fine';
     return B.conto(fine ? 'Com\'è finita' : `Mano ${v.mano}`, [['Punti', v.conta.punti, v.conta.vince]], ['Mani vinte', v.vinte], fine ? v.vincitori : []);
   }
+  if (v.fase === 'fine') return B.conto('Com\'è finita', [], ['Mani vinte', v.vinte], v.vincitori); // terminata a metà mano
   const s = v.briscola.slice(-1), ordine = v.tavola.map(x => x.i);
   // un posto per ogni giocatore, a partire da chi ha giocato per primo
   const primo = ordine.length ? ordine[0] : v.turno, posti = v.posti.map((_, j) => (primo + j) % v.posti.length);
@@ -38,7 +39,7 @@ function disegna(x, prima) {
   B.inizio(x, prima); const v = x;
   B.fila(); metti($('piano'), piano());
   if (v.fase === 'fine') B.messaggio(...B.vince());
-  else if (v.passo === 'conta') { const s = B.squadre().find(q => q.sq === v.conta.vince); B.messaggio(!s ? 'Mano pari: 60 a 60' : s.mia ? s.chi.length > 1 ? 'Avete vinto la mano!' : 'Hai vinto la mano!' : s.nome === 'Loro' ? 'La mano è loro' : `La mano va ${a_(B.nome(s.chi[0]))} ${s.chi.map(B.nome).join(' e ')}`, s?.mia) }
+  else if (v.passo === 'conta') { const s = B.squadre().find(q => q.sq === v.conta.vince); B.messaggio(!s ? `Mano pari: ${Math.max(...v.conta.punti)} a testa` : s.mia ? s.chi.length > 1 ? 'Avete vinto la mano!' : 'Hai vinto la mano!' : s.nome === 'Loro' ? 'La mano è loro' : `La mano va ${a_(B.nome(s.chi[0]))} ${s.chi.map(B.nome).join(' e ')}`, s?.mia) }
   else if (v.passo === 'presa') B.messaggio(`${v.prende === v.io ? 'Prendi tu' : `Prende ${B.nome(v.prende)}`}${v.valgono ? `: ${v.valgono} punti` : ''}`, v.prende === v.io);
   else B.messaggio(v.turno === v.io ? 'Tocca a te' : `Tocca ${a_(B.nome(v.turno))} ${B.nome(v.turno)}`, v.turno === v.io);
   comandi();

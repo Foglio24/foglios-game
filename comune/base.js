@@ -30,8 +30,7 @@ export function sedie(max, nuovoConto = () => ({})) {
       if (p) { p.via = false; return true }
       if (T.coda.includes(pid)) return;
       T.coda.push(pid);
-      // in sala il tavolo si allarga da solo: con un amico in più si passa a tre, poi a quattro
-      if (T.fase === 'sala') { if (T.posti.length === T.imp.giocatori && T.imp.giocatori < 4) T.imp = pulisciImp({ ...T.imp, giocatori: T.imp.giocatori + 1 }); riempi(T) }
+      if (T.fase === 'sala') riempi(T);
       return T.posti.some(x => x.pid === pid);
     },
     // torna il posto di chi è uscito a partita in corso: decide il gioco che cosa farne

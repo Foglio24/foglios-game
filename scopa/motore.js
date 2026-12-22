@@ -1,5 +1,5 @@
 // Scopa in 2, 3 o 4 (a coppie). I posti vuoti li prende la CPU. Motore puro: niente pagina, rete o orologio.
-import { mazzoItaliano, pulitore, val, seme, vai, tavoloCarte, squadra, nSquadre, pronto, SEMI } from '../comune/base.js?v=1';
+import { mazzoItaliano, pulitore, val, seme, vai, tavoloCarte, squadra, nSquadre, pronto, SEMI } from '../comune/base.js?v=2';
 export const SCELTE = { giocatori: [2, 3, 4], coppie: ['ordine', 'caso'], punti: [0, 11, 21], tempo: [25, 45, 90] };
 export const IMP = { giocatori: 2, coppie: 'ordine', punti: 11, tempo: 45 };
 export const TEMPI = { mossa: 1700, conta: 25000 };

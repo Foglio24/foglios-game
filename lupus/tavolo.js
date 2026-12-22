@@ -1,6 +1,6 @@
-import { avviaTavolo, $, esc, metti, avatar } from '../comune/sala.js?v=10';
-import { salotto, bott, plur, lista } from '../comune/gruppo.js?v=1';
-import * as M from './motore.js?v=1';
+import { avviaTavolo, $, esc, metti, avatar } from '../comune/sala.js?v=11';
+import { salotto, bott, plur, lista } from '../comune/gruppo.js?v=2';
+import * as M from './motore.js?v=2';
 
 const schema = [
   { k: 'lupi', t: 'Quanti lupi', nota: 'In automatico: uno fino a 7 giocatori, due fino a 11, poi tre.', scelte: [[0, 'In automatico'], [1, '1 lupo'], [2, '2 lupi'], [3, '3 lupi']] },
@@ -12,6 +12,7 @@ const schema = [
 ];
 const riassunto = i => [i.lupi ? plur(i.lupi, 'lupo', 'lupi') : 'Il numero di lupi lo decide il sito', i.ruoli === 'tutti' ? 'Con cacciatore e matto' : 'Lupi, veggente, guardia e villici', `${i.giorno / 60} minut${i.giorno === 60 ? 'o' : 'i'} per discutere`, `Notti di ${i.notte} secondi al massimo`,
   i.svela ? 'Il ruolo di chi muore si scopre' : 'Il ruolo di chi muore resta segreto', ...(i.sorsi ? [`Chi muore beve ${M.SORSI.muore}, chi perde ${M.SORSI.perde}`] : [])];
+const FINALE = { lupi: 'Hanno vinto i lupi', villaggio: 'Ha vinto il villaggio', matto: 'Ha vinto il matto', nessuno: 'Partita interrotta' };
 const RUOLI = {
   lupo: ['Lupo', 'lupi', 'Di notte scegli con il branco chi sbranare. Di giorno fai finta di niente.', '#8f1c26'],
   veggente: ['Veggente', 'villaggio', 'Ogni notte scopri se una persona è un lupo. Aiuta il villaggio, senza farti sbranare.', '#5b3a9c'],
@@ -37,6 +38,15 @@ const regole = `<li>Ognuno riceve un ruolo segreto. I <b>lupi</b> vincono quando
 
 const G = salotto('Lupus in fabula');
 const ctx = avviaTavolo({ gioco: 'lupus', lettera: 'L', titolo: 'Lupus in fabula', M, chiave: 'fg-lu-', ultimo: 'fg-ultimo-lu', minimo: 6, schema, riassunto, regole, disegna,
+  suono: (v, p) => v.passo !== p.passo ? 'passo' : '',
+  // solo ciò che il sito racconta già a tutti: niente ruoli segreti, niente scelte della notte.
+  // Chi è fuori dal gioco vede tutti i ruoli: anche se il narratore è sul suo telefono, si leggono solo quelli palesi.
+  voce: (v, p) => {
+    if (v.fase === 'fine') return p.fase === 'fine' ? '' : `${v.esito.chi === 'nessuno' ? '' : v.racconto} ${FINALE[v.esito.chi]}.`;
+    if (v.passo === p.passo && v.notte === p.notte && v.ballottaggio === p.ballottaggio) return '';
+    const u = v.ultimo;
+    return { ruolo: 'Guardate la vostra carta, di nascosto.', notte: v.racconto, alba: v.racconto, condanna: v.racconto, sparo: v.racconto, giorno: 'È giorno. Chi è il lupo? Discutete.', voto: v.ballottaggio ? v.racconto : 'Si vota.', cacciatore: 'Il cacciatore ha un ultimo colpo.' }[v.passo] + (['alba', 'condanna', 'sparo'].includes(v.passo) && v.imp.svela && u?.ruolo ? ` ${u.chi} era: ${RUOLI[u.ruolo][0].toLowerCase()}.` : '');
+  },
   testi: { nuova: 'Tornare alla sala d\'attesa? La partita in corso si perde.', termina: 'Terminare la partita adesso? Si scoprono tutti i ruoli e non vince nessuno.' } });
 G.collega(ctx);
 let scoperta = false, letta = false, ricorda = false;
@@ -51,7 +61,7 @@ function carta() {
   const v = G.v;
   if (v.fase === 'fine') {
     const chi = v.esito.chi, sq = r => r === 'lupo' ? 'lupi' : r === 'matto' ? 'matto' : 'villaggio';
-    return `<div class="podio ruoli"><h2>${{ lupi: 'Hanno vinto i lupi', villaggio: 'Ha vinto il villaggio', matto: 'Ha vinto il matto', nessuno: 'Partita interrotta' }[chi]}</h2><ol>${v.posti.filter(p => p.ruolo).map(p => `<li class="${sq(p.ruolo) === chi ? 'vinto' : ''}">${avatar(p, G.tinte[v.posti.indexOf(p)])}<b>${esc(p.nome)}<small>${RUOLI[p.ruolo][0]}${p.vivo ? '' : ', fuori'}</small></b><span>${v.imp.sorsi && p.sorsi ? plur(p.sorsi, 'sorso', 'sorsi') : ''}</span></li>`).join('')}</ol></div>`;
+    return `<div class="podio ruoli"><h2>${FINALE[chi]}</h2><ol>${v.posti.filter(p => p.ruolo).map(p => `<li class="${sq(p.ruolo) === chi ? 'vinto' : ''}">${avatar(p, G.tinte[v.posti.indexOf(p)])}<b>${esc(p.nome)}<small>${RUOLI[p.ruolo][0]}${p.vivo ? '' : ', fuori'}</small></b><span>${v.imp.sorsi && p.sorsi ? plur(p.sorsi, 'sorso', 'sorsi') : ''}</span></li>`).join('')}</ol></div>`;
   }
   const r = v.ruolo && RUOLI[v.ruolo];
   if (v.passo === 'ruolo') {

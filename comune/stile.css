@@ -16,7 +16,7 @@ button.pieno:hover{background:#2a4bb8}
 button:disabled{opacity:.4;cursor:default}
 :is(button,input,a,summary):focus-visible{outline:3px solid var(--giallo);outline-offset:2px;box-shadow:0 0 0 2px var(--inchiostro)}
 input[type=text]{min-height:48px;width:100%;border:2px solid var(--penna);border-radius:10px;background:#fff;padding:0 14px}
-input::placeholder{color:#7d8ab0}
+input::placeholder{color:var(--tenue)}
 .quadretti{background:linear-gradient(var(--righe) 1px,#0000 1px) 0 -1px/var(--q) var(--q),linear-gradient(90deg,var(--righe) 1px,#0000 1px) -1px 0/var(--q) var(--q),var(--carta)}
 .errore{background:var(--giallo);border-radius:8px;padding:8px 12px;font-size:15px}
 dialog{border:0;border-radius:14px;padding:22px;color:var(--inchiostro);background:var(--carta);width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto}

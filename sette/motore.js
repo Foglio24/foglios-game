@@ -1,7 +1,7 @@
 // Sette e mezzo contro il banco, che gioca da solo. Motore puro: niente pagina, rete o orologio.
 // Ognuno riceve una carta coperta, la guarda e punta; poi a turno chiede carta o sta.
 // Da 1 a 7 le carte valgono il loro numero, le figure mezzo. Il re di denari, se è la matta, vale quello che serve.
-import { mazzoItaliano, pulitore, val } from '../comune/base.js?v=1';
+import { mazzoItaliano, pulitore, val } from '../comune/base.js?v=2';
 
 export const POSTI = 7, BANCO_STA = 5;
 export const TEMPI = { assente: 3000, banco: 1100, esito: 4500 };
@@ -33,16 +33,18 @@ const nuovoPosto = (T, pid) => ({ pid, via: false, puntata: 0, carte: T.fase ===
 const riempi = T => { while (T.coda.length && T.posti.length < POSTI) T.posti.push(nuovoPosto(T, T.coda.shift())) };
 const inizio = T => ({ fiches: T.imp.fiches, ultima: Math.max(lim(T).min, 50) });
 
-export function siede(T, pid, nome) {
+export function siede(T, pid, nome, t = 0) {
   (T.conti[pid] ||= inizio(T)).nome = nome;
-  const p = seduto(T, pid); if (p) { p.via = false; return }
+  const p = seduto(T, pid); if (p) { if (p.via && t && T.fase === 'gioco' && T.posti[T.turno] === p) T.scade = t + T.imp.tempo * 1000; p.via = false; return }
   if (!T.coda.includes(pid)) T.coda.push(pid);
+  if (T.fase === 'puntate' && T.posti.length >= POSTI) T.posti = T.posti.filter(x => !x.via || x.puntata);
   if (T.fase === 'puntate' || T.fase === 'sala') riempi(T);
 }
 export function esce(T, pid, t) {
   T.coda = T.coda.filter(x => x !== pid);
   const p = seduto(T, pid); if (!p) return;
-  if (T.fase === 'puntate' || T.fase === 'sala') { conto(T, pid).fiches += p.puntata; T.posti = T.posti.filter(x => x !== p); riempi(T); return }
+  if (T.fase === 'sala') { T.posti = T.posti.filter(x => x !== p); riempi(T); return }
+  // anche mentre si punta il posto resta, con la sua carta: uscire e rientrare non ne fa pescare un'altra
   p.via = true;
   if (T.posti[T.turno] === p) T.scade = Math.min(T.scade, t + TEMPI.assente);
 }
@@ -95,12 +97,13 @@ function nuovaMano(T) {
 export function passo(T, t) {
   const scaduto = t >= T.scade, { min } = lim(T);
   if (T.fase === 'puntate') {
+    if (T.fermo) { if (t < T.fermo && T.posti.some(p => p.via)) return false; T.fermo = 0 }
     if (!T.posti.some(p => p.puntata)) { if (!T.scade) return false; T.scade = 0; return true }
-    if (T.posti.every(p => p.puntata || conto(T, p.pid).fiches < min)) { gioca(T, t); return true }
+    if (T.posti.every(p => p.puntata || p.via || conto(T, p.pid).fiches < min)) { gioca(T, t); return true }
     if (!T.scade) { T.scade = t + T.imp.tempo * 1000 + 5000; return true }
     if (!scaduto) return false;
     // chi non ha deciso punta il minimo: altrimenti con una carta brutta basterebbe non rispondere
-    for (const p of T.posti) { const c = conto(T, p.pid); if (!p.puntata && c.fiches >= min) { p.puntata = min; c.fiches -= min } }
+    for (const p of T.posti) { const c = conto(T, p.pid); if (!p.puntata && !p.via && c.fiches >= min) { p.puntata = min; c.fiches -= min } }
     gioca(T, t); return true;
   }
   if (T.fase === 'sala' || !scaduto) return false;
@@ -124,14 +127,15 @@ export function inizia(T) {
   T.mano = 0; nuovaMano(T); return true;
 }
 export function ricomincia(T) {
+  if (T.fase === 'puntate') for (const p of T.posti) conto(T, p.pid).fiches += p.puntata;
   T.fase = 'sala'; T.scade = 0; T.turno = -1; T.banco = { carte: [], coperta: true }; T.k++;
   T.posti = T.posti.filter(p => !p.via).map(p => nuovoPosto(T, p.pid)); riempi(T); return true;
 }
 export function riprendi(T, t) {
   T.coda = [];
   if (T.fase === 'sala') { T.posti = []; return T }
-  if (T.fase === 'puntate') { for (const p of T.posti) conto(T, p.pid).fiches += p.puntata; T.posti = []; T.scade = 0 }
-  else { for (const p of T.posti) p.via = true; T.scade = t + 15000 }
+  for (const p of T.posti) p.via = true;
+  if (T.fase === 'puntate') { T.fermo = t + 15000; T.scade = 0 } else T.scade = t + 15000;
   return T;
 }
 

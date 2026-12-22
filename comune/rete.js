@@ -12,8 +12,9 @@ const te = new TextEncoder(), td = new TextDecoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const unisci = (...p) => { const o = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length } return o };
 const sha = async (...p) => new Uint8Array(await crypto.subtle.digest('SHA-256', unisci(...p)));
-const leggi = (dove, k) => { try { return JSON.parse(dove.getItem(k)) } catch { return null } };
-const scrivi = (dove, k, v) => { try { dove.setItem(k, JSON.stringify(v)) } catch { /* memoria piena o bloccata */ } };
+// dove: 'localStorage' o 'sessionStorage', per nome: se la memoria è bloccata dà errore già solo nominarla
+const leggi = (dove, k) => { try { return JSON.parse(globalThis[dove].getItem(k)) } catch { return null } };
+const scrivi = (dove, k, v) => { try { globalThis[dove].setItem(k, JSON.stringify(v)) } catch { /* memoria piena o bloccata */ } };
 const P256 = { name: 'ECDH', namedCurve: 'P-256' };
 
 // La prima lettera dice il gioco: così la home sa dove portare chi ha solo il codice.
@@ -35,7 +36,7 @@ export function battito(ms, f) {
 }
 
 let sveglio = null;
-async function tieniSveglio() {
+export async function tieniSveglio() {
   try { if (navigator.wakeLock && !sveglio) { sveglio = await navigator.wakeLock.request('screen'); sveglio.addEventListener('release', () => { sveglio = null }) } } catch { /* non permesso */ }
 }
 
@@ -45,9 +46,9 @@ async function tieniSveglio() {
 // di 5 minuti, la partita è rimasta vuota e si cancella appena si apre la home o il gioco.
 export const SCADE = 5 * 60000;
 const VIVO = 'fg-vivo-';
-export const segnaVivo = codice => scrivi(localStorage, VIVO + codice, Date.now());
+export const segnaVivo = codice => scrivi('localStorage', VIVO + codice, Date.now());
 // senza annotazione la partita è di prima di questa regola: è comunque vecchia
-export const scaduta = codice => !(Date.now() - (leggi(localStorage, VIVO + codice) || 0) < SCADE);
+export const scaduta = codice => !(Date.now() - (leggi('localStorage', VIVO + codice) || 0) < SCADE);
 export function dimentica(codice) {
   try {
     for (const k of Object.keys(localStorage)) if (k.startsWith('fg-') && (k.endsWith('-' + codice) || localStorage.getItem(k) === codice)) localStorage.removeItem(k);
@@ -99,15 +100,16 @@ export async function dissigilla(key, canale, b) {
 // Un'identità per scheda: due schede dello stesso browser sono due giocatori, una ricarica è lo stesso.
 async function miaIdentita() {
   const prendi = jwk => !navigator.locks ? Promise.resolve(true) : new Promise(ok => {
-    navigator.locks.request('fg-io-' + jwk.x, { signal: AbortSignal.timeout(1500) }, () => { ok(true); return new Promise(() => {}) }).catch(() => ok(false));
+    const basta = new AbortController(); setTimeout(() => basta.abort(), 1500); // AbortSignal.timeout manca sugli iPhone fermi a iOS 15
+    navigator.locks.request('fg-io-' + jwk.x, { signal: basta.signal }, () => { ok(true); return new Promise(() => {}) }).catch(() => ok(false));
   });
-  let jwk = leggi(sessionStorage, 'fg-io') || leggi(localStorage, 'fg-io');
+  let jwk = leggi('sessionStorage', 'fg-io') || leggi('localStorage', 'fg-io');
   if (!jwk || !jwk.x || !await prendi(jwk)) {
-    const prima = !leggi(localStorage, 'fg-io');
+    const prima = !leggi('localStorage', 'fg-io');
     jwk = await creaIdentita(); await prendi(jwk);
-    if (prima) scrivi(localStorage, 'fg-io', jwk);
+    if (prima) scrivi('localStorage', 'fg-io', jwk);
   }
-  scrivi(sessionStorage, 'fg-io', jwk);
+  scrivi('sessionStorage', 'fg-io', jwk);
   return apriIdentita(jwk);
 }
 
@@ -191,7 +193,7 @@ export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia,
     suAvviso(testo); diffondi();
   };
   const chiave = 'fg-chiave-' + codice;
-  const identita = async () => { let k = leggi(localStorage, chiave); if (!k) { k = await creaIdentita(); scrivi(localStorage, chiave, k) } return apriIdentita(k) };
+  const identita = async () => { let k = leggi('localStorage', chiave); if (!k) { k = await creaIdentita(); scrivi('localStorage', chiave, k) } return apriIdentita(k) };
   const scrividi = (pid, m) => { const g = gente.get(pid); if (g) r.manda(pid, g.pub, m) };
   const diffondi = () => { if (pronto) for (const [pid, g] of gente) if (g.dentro) scrividi(pid, { t: 'stato', ...statoPer(pid), avvisi }) };
   const controlla = () => {
@@ -232,16 +234,21 @@ export function apriTavolo({ gioco, codice, nuovo, suPronto, suMessaggio, suVia,
           else if (!era && Date.now() > quieto) avvisa(`Entra ${nome}`);
           return;
         }
-        if (d.t === 'via') { if (g?.cid === d.cid) esce(pid); return }
+        // chi ricarica la pagina saluta e torna subito: si aspettano 8 secondi, così non perde né turno né voto
+        if (d.t === 'via') { if (g?.cid === d.cid) g.visto = Math.min(g.visto, Date.now() - 22000); return }
         if (!g || g.cid !== d.cid) { r.manda(pid, pub, { t: 'chi' }); return } // ci eravamo persi: si ripresenti
         g.visto = Date.now();
         if (d.t !== 'ping') suMessaggio(pid, d);
       }
     });
+    let giroPrima = Date.now();
     ferma = battito(2000, () => {
       controlla();
+      // se era questo dispositivo a dormire o a non avere rete, gli altri non se ne sono andati
+      const ora = Date.now(), dormito = ora - giroPrima > 6000; giroPrima = ora;
+      if (dormito || !r.online()) for (const g of gente.values()) g.visto = Math.max(g.visto, ora - 10000);
       for (const [pid, g] of gente) if (Date.now() - g.visto > 30000) esce(pid);
-      for (const [pid, u] of uscite) if (Date.now() - u.quando > 8000) { uscite.delete(pid); avvisa(`Esce ${u.nome}`) }
+      for (const [pid, u] of uscite) if (Date.now() - u.quando > 4000) { uscite.delete(pid); avvisa(`Esce ${u.nome}`) }
       if (++giro % 4 === 0) diffondi();
       if (giro % 15 === 0) segnaVivo(codice);
     });

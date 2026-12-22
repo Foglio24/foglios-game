@@ -1,6 +1,6 @@
-import { avviaTavolo, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=10';
-import { creaItaliane } from '../comune/italiane.js?v=1';
-import * as M from './motore.js?v=1';
+import { avviaTavolo, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=11';
+import { creaItaliane } from '../comune/italiane.js?v=2';
+import * as M from './motore.js?v=2';
 
 const schema = [
   { k: 'fiches', t: 'Fiches per giocatore', scelte: [[500, '500'], [1000, '1.000'], [2000, '2.000'], [5000, '5.000']] },

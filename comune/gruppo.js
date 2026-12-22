@@ -1,5 +1,5 @@
 // Pezzi di pagina in comune tra impostore, lupus e bugiardo.
-import { $, esc, metti, avatar, colori } from './sala.js?v=10';
+import { $, esc, metti, avatar, colori } from './sala.js?v=11';
 export const plur = (n, uno, molti) => `${n} ${n === 1 ? uno : molti}`;
 export const a_ = x => /^a/i.test(x) ? 'ad' : 'a';
 export const volto = (p, tinta) => `<span class="volto">${avatar(p, tinta)}</span>`;
