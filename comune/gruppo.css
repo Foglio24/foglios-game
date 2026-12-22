@@ -1,0 +1,67 @@
+/* Impostore, lupus e bugiardo: stessa impostazione di obbligo o verità (carta grande al centro), con i pezzi in più che servono qui. */
+body.impostore{--tipo:#a3245f}body.lupus{--tipo:#2f3d96}body.dadi{--tipo:#a8431f}
+.grande-carta .chi.male{background:var(--red);color:#fff}
+.grande-carta .testo{align-content:center;place-content:safe center;gap:10px}
+.grande-carta .testo small{display:block;font-size:max(15px,.62em);line-height:1.4;font-weight:400;color:var(--brownsoft);text-wrap:pretty}
+.grande-carta .testo strong{font:400 clamp(28px,5.2dvh,46px)/1.12 var(--slab);color:var(--tipo);overflow-wrap:anywhere}
+button.grande-carta{padding:0;border-radius:20px;font:inherit}
+button.grande-carta:not(.coperta){display:grid;text-align:center}
+button.grande-carta.coperta .testo small{color:#ffffffd9;text-shadow:none;font-family:Rubik,system-ui,sans-serif}
+button.grande-carta:active{transform:scale(.985)}
+.punti li.fuori{opacity:.5}.punti li.fuori b{text-decoration:line-through}
+.punti li small{font-size:12px;line-height:1.2;color:var(--soft);font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.punti li.turno small{color:inherit}
+.punti li.male b{color:#ff9c9c}.punti li.buono b{color:#8ff0b8}
+.punti li.fatto.turno::after{display:none}
+/* scegliere una persona: un tasto per ogni nome */
+.volti{width:min(620px,100%);align-self:center;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;align-content:center}
+.volti button{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 12px 6px 8px;border-radius:16px;background:var(--paper);color:var(--brown);font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--paper2),0 8px 16px #0004;text-align:left;--v:40px}
+.volti button .ini{width:var(--v);height:var(--v);font-size:calc(var(--v)*.48)}
+.volti button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.volti button small{display:block;font-size:12px;font-weight:500;line-height:1.2;color:var(--brownsoft);overflow:hidden;text-overflow:ellipsis}
+.volti button[aria-pressed=true]{background:var(--gold);color:var(--goldink);box-shadow:0 4px 0 #a3700f,0 0 0 4px #f7b92f59}.volti button[aria-pressed=true] small{color:inherit}
+.volti button:disabled{opacity:.45;box-shadow:none}
+.volti button.fatto::after{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#59d38c;color:#06331b}
+.volti.molti{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:7px}.volti.molti button{min-height:48px;padding:4px 8px 4px 5px;gap:7px;font-size:15px;--v:30px;border-radius:13px}
+.volti.parole{grid-template-columns:repeat(2,minmax(0,1fr))}.volti.parole button{justify-content:center;text-align:center;min-height:66px;font-size:18px}.volti.parole button span{white-space:normal;flex:none;max-width:100%;overflow-wrap:anywhere}
+.sopra{width:100%;display:grid;gap:12px;align-content:center;justify-items:center}
+.narra{max-width:560px;text-align:center;font-size:17px;line-height:1.35;color:var(--ink);text-wrap:balance}
+.narra b{color:var(--gold)}
+/* gli indizi scritti: una striscia per persona */
+.mazzo:has(.indizi){width:min(780px,100%);max-height:none}
+.indizi{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;width:100%;font:500 16px/1.25 Rubik,system-ui,sans-serif;text-align:left}
+.indizi li{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 10px 6px 6px;--v:28px}
+.indizi li .ini{width:var(--v);height:var(--v);font-size:14px}
+.indizi li span{overflow-wrap:anywhere}.indizi li span small{font-size:13px;color:var(--brownsoft);display:inline;margin-right:5px}
+.grande-carta:has(.indizi) .testo{padding:12px;font-size:20px;overflow:auto;place-content:safe center stretch;justify-items:center}
+.grande-carta:has(.indizi) .testo strong{font-size:24px}
+.rivedi{min-height:40px;padding:0 14px;border-radius:99px;background:#fff;color:var(--brown);font-weight:700;font-size:15px;box-shadow:inset 0 0 0 2px var(--paper2)}
+.rivedi b{color:var(--tipo)}
+#azioni input{flex:1 1 200px;width:auto;min-height:56px;font-size:18px}
+#azioni form{display:flex;gap:10px;width:100%}#azioni form button{flex:none;min-height:56px}
+.stemma{width:clamp(64px,13dvh,118px);height:clamp(64px,13dvh,118px);margin:0 auto;display:block}
+.bilancio{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:500 15px/1.3 Rubik,system-ui,sans-serif}
+.bilancio span{padding:4px 12px;border-radius:14px;text-wrap:balance;background:#fff}.bilancio .su{background:#1d7a4b;color:#fff}.bilancio .giu{background:var(--gold);color:var(--goldink)}
+.mazzo:has(.volti),.mazzo:has(.sopra){max-height:none}
+.podio.solo{width:min(440px,100%);margin:0 auto;align-self:center}
+.podio li small{display:block;font-size:13px;color:var(--brownsoft);font-weight:400}.podio li:first-child small{color:inherit}
+.podio.ruoli li{grid-template-columns:auto minmax(0,1fr) auto}.podio.ruoli li::before{display:none}.podio.ruoli li:first-child{background:none;color:inherit;margin:0;padding:0}.podio.ruoli li:first-child :is(b,span){font-weight:500}.podio.ruoli li.vinto:is(li){background:#f7b92f59;border-radius:10px;padding:2px 6px 2px 2px}
+.podio.ruoli ol{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:26px}
+.podio.ruoli{width:min(620px,100%);margin:0 auto;align-self:center}
+@media(max-width:600px) and (orientation:portrait){
+ .volti:not(.parole){grid-template-columns:repeat(2,minmax(0,1fr))}.volti.molti{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .volti button{font-size:16px;gap:8px}.volti.molti button{font-size:14px}.podio.ruoli ol{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;gap:5px}.podio.ruoli li{gap:6px;font-size:14px;line-height:1.2}
+}
+/* il racconto del narratore: testo lungo, un po' più piccolo */
+.grande-carta.racconto .testo{font-size:clamp(18px,2.7dvh,25px)}
+@media(min-width:700px) and (max-width:899px) and (min-height:481px){.punti li{width:82px}}
+/* in tanti la fila resta su una riga sola */
+@media(min-width:900px) and (min-height:481px){.punti{flex-wrap:nowrap;max-width:100%;overflow-x:auto;justify-content:safe center}.punti li{flex:0 1 92px;min-width:58px}}
+@media(max-height:700px) and (orientation:portrait){#tavolo{--v:32px;gap:6px;padding-block:7px 11px}.punti li{padding-block:3px 4px}.giro{display:none}.msg{font-size:16px;padding:3px 12px}.grande-carta{min-height:140px}.grande-carta header{padding-block:8px;font-size:18px}.grande-carta .testo{padding-block:8px;gap:7px;font-size:19px}.grande-carta.racconto .testo{font-size:17px}.grande-carta .chi{min-height:40px;padding-block:4px;font-size:15px;--v:26px}.grande-carta .testo strong{font-size:27px}.podio.solo{padding:8px 14px;gap:4px}.podio.solo ol{gap:1px}.podio.solo li .ini{width:24px;height:24px;font-size:12px}.podio.solo li:first-child{padding-block:3px}.stemma{width:58px;height:58px}.indizi{font-size:14px;gap:4px}.indizi li{padding:3px 7px 3px 4px;--v:22px}.indizi li .ini{font-size:11px}.rivedi{min-height:34px}.bilancio{font-size:14px;gap:4px}}
+@media(max-height:620px) and (orientation:portrait){.volti button{min-height:46px;--v:30px;font-size:15px}.volti{gap:7px}.volti.molti button{min-height:42px}.volti.parole button{min-height:52px;font-size:16px}.narra{font-size:15px;line-height:1.25}.sopra{gap:7px}.stemma{width:52px;height:52px}.indizi li{padding-block:3px}.indizi{font-size:14px;gap:4px}}
+@media(max-height:480px) and (orientation:landscape){
+ .nomi-sotto .mazzo{height:auto;flex:1 1 auto;width:min(760px,100%)}.volti{width:100%;gap:6px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.volti button{min-height:44px;--v:28px;font-size:15px}.volti.molti button{min-height:38px;font-size:14px;--v:26px}.volti.parole{grid-template-columns:repeat(3,minmax(0,1fr))}.volti.parole button{min-height:46px;font-size:16px}
+ .narra{font-size:15px;line-height:1.25;max-width:none}.sopra{gap:6px}.stemma{width:44px;height:44px}.grande-carta .testo{gap:4px}.grande-carta .testo strong{font-size:24px}.grande-carta .testo small{font-size:14px;line-height:1.25}
+ .bilancio{font-size:13px;gap:4px}.bilancio span{padding:1px 9px}.podio.ruoli ol{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:12px}.podio{padding-block:8px}.podio.ruoli li{font-size:13px;line-height:1.2;gap:6px}.podio li .ini{width:24px;height:24px;font-size:12px}
+ .podio.solo{width:100%;padding:8px 16px}.podio.solo ol{display:block;columns:2;column-gap:28px}.podio.solo li{break-inside:avoid;padding:2px 0;font-size:14px}.podio.solo li:first-child{margin:0;padding:3px 8px}.grande-carta.racconto .testo{font-size:16px}
+ .mazzo:has(.indizi) small{display:none}.mazzo:has(.indizi) .indizi small{display:inline}.indizi{font-size:14px;gap:4px}.indizi li{padding:2px 8px 2px 4px;--v:22px}.rivedi{min-height:32px;font-size:14px}#azioni input,#azioni form button{min-height:44px}
+}

@@ -1,0 +1,24 @@
+/* al rilancio si gira solo la carta, i dadi nel bicchiere restano fermi */
+.nuova:has(.bicchiere){animation:none}.nuova:has(.bicchiere) .grande-carta{animation:gira .45s both cubic-bezier(.2,.8,.3,1)}
+/* i dadi */
+.dado.piccolo{--d:1.35em;display:inline-block;vertical-align:-.3em;margin-left:.25em;filter:none}
+.dado{width:var(--d,48px);height:var(--d,48px);flex:none;display:block;filter:drop-shadow(0 calc(var(--d,48px)*.07) 0 #0004)}
+.dado rect{fill:#fffaf0;stroke:#d8c39a;stroke-width:2}.dado circle{fill:#2b1d14}.dado.uno circle{fill:var(--red)}
+.dado.ok rect{fill:var(--gold);stroke:#a3700f}.dado.no{opacity:.4}
+.dadini{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;min-height:11px;margin-top:2px}.dadini i{width:10px;height:10px;border-radius:3px;background:var(--paper);box-shadow:0 1px 0 #0005}.punti li.turno .dadini i{background:var(--goldink)}
+.detto{display:flex;align-items:center;justify-content:center;gap:16px;--d:clamp(62px,11dvh,104px);font:400 clamp(52px,9.500dvh,92px)/1 var(--slab);color:var(--tipo)}
+.detto i{font:400 .5em/1 var(--slab);font-style:normal;color:var(--brownsoft)}
+.bicchiere{display:flex;justify-content:center;gap:clamp(6px,2vw,14px);--d:clamp(42px,min(8dvh,13.500vw),72px);padding:10px 16px;border-radius:18px;background:var(--well);box-shadow:inset 0 0 0 1px #ffffff1f}
+.lancio .dado{animation:rotola .5s linear infinite}.lancio .dado:nth-child(2n){animation-duration:.42s;animation-direction:reverse}
+@keyframes rotola{to{transform:rotate(360deg)}}
+.tavolata{width:100%;display:grid;gap:12px;grid-template-rows:minmax(0,1fr) auto;justify-items:center}
+.scoperti{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:6px 18px;width:100%;--d:clamp(20px,3.800dvh,30px);font:500 15px/1.2 Rubik,system-ui,sans-serif}
+.scoperti li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}.scoperti b{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.scoperti .ini{width:28px;height:28px;font-size:14px}.scoperti span{display:flex;gap:4px}
+.grande-carta:has(.scoperti) .testo{padding:12px 14px;place-content:safe center stretch}
+.scommessa{display:flex;align-items:center;justify-content:center;gap:8px 18px;flex-wrap:wrap;width:100%}
+.quanti{display:flex;align-items:center;gap:6px}.quanti button{width:50px;min-height:50px;padding:0;font:400 26px/1 var(--slab)}.quanti b{min-width:44px;text-align:center;font:400 32px/1 var(--slab)}
+.facce{display:flex;gap:7px;--d:44px}.facce button{min-height:0;padding:4px;border-radius:13px;background:none}.facce button[aria-pressed=true]{background:var(--gold)}
+@media(max-width:430px){.facce{gap:2px;--d:min(42px,11.500vw)}.scommessa{gap:6px}.quanti{width:100%;justify-content:center}}
+@media(max-height:700px) and (orientation:portrait){.detto{--d:46px;font-size:40px}.bicchiere{padding:6px 12px;--d:34px}.grande-carta:not(:has(.scoperti)) .testo small{font-size:14px;line-height:1.25}.scommessa{gap:3px}#azioni>button{min-height:50px}.dadini{margin:0}.scoperti{--d:19px;font-size:14px}.scoperti .ini{width:22px;height:22px;font-size:11px}.tavolata{gap:7px}.quanti button{min-height:42px}.quanti b{font-size:26px}.facce{--d:36px}.scoperti{gap:4px 14px}}
+@media(max-height:480px) and (orientation:landscape){.tavolata{grid-template:1fr/minmax(0,1fr) auto;align-items:stretch}.bicchiere{flex-direction:column;align-self:center;gap:4px;padding:6px 9px;--d:clamp(22px,7.500dvh,32px)}.detto{--d:44px;font-size:38px}.scommessa{flex-wrap:nowrap;width:auto}#azioni{flex-wrap:nowrap}.quanti button{width:42px;min-height:42px}.quanti b{min-width:32px;font-size:24px}.facce{gap:1px;--d:32px}.scoperti{--d:18px;gap:2px 16px;font-size:13px}.scoperti .ini{width:20px;height:20px;font-size:11px}.grande-carta:has(.scoperti) .testo{padding:4px 12px}}
+@media(prefers-reduced-motion:reduce){.lancio .dado,.nuova:has(.bicchiere) .grande-carta{animation:none}}

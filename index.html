@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f9fc">
-<meta name="description" content="Tombola, blackjack e Texas Hold'em online con gli amici: ognuno dal suo dispositivo, basta un codice.">
+<meta name="description" content="Tombola, briscola, scopa, poker, lupus in fabula e altri giochi online con gli amici: ognuno dal suo dispositivo, basta un codice.">
 <title>Foglio's Game</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
@@ -40,6 +40,13 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
 .gioco p{font-size:15px;line-height:1.4;max-width:36em}
 .gioco button{background:#fff;color:var(--inchiostro);font-weight:700;min-height:52px;white-space:nowrap}
 .gioco button:hover{background:var(--giallo)}
+.gruppo{font-weight:700;font-size:17px;margin:20px 0 10px}.gruppo:first-of-type{margin-top:8px}
+.impostore{background-color:#8a2354}.lupus{background-color:#232b5e}.dadi{background-color:#8a3a20}.sette{background-color:#8a4a10}.briscola{background-color:#0f5c70}.scopa{background-color:#2a529b}
+.fig>svg{height:92px;max-width:100%}.lupus .fig>svg{height:96px}
+.carta.it{overflow:hidden}.carta.it svg{display:block;width:100%;height:100%}.carta.it text{font:400 33px/1 var(--slab);letter-spacing:-.04em;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.impostore .fig{--c:48px}.impostore .carta b{font-size:1.15em;top:14%;letter-spacing:-.02em}.impostore .carta.r b{font-size:1.6em}.impostore .carta+.carta{margin-left:-17px}
+:is(.impostore,.briscola,.scopa) .carta:first-child{transform:rotate(-11deg) translateY(3px)}:is(.impostore,.briscola,.scopa) .carta:last-child{transform:rotate(11deg) translateY(3px)}:is(.briscola,.scopa) .fig{--c:50px}
+.sette .carta:first-child{transform:rotate(-9deg)}.sette .carta:last-child{transform:rotate(8deg) translateY(4px)}
 .tombola{background-color:#0f4438}.bj{background-color:#1b4a8a}.poker{background-color:#7c2036}.verita{background-color:#4a2a78}
 .verita .fig{--c:48px}.verita .carta b{font-size:1.5em;top:14%}.verita .carta:first-child{transform:rotate(-10deg)}.verita .carta:nth-child(2){transform:rotate(4deg) translateY(-4px);margin-left:-14px}.verita .carta:last-child{transform:rotate(14deg) translateY(4px);margin-left:-14px}
 .due{display:grid;gap:8px}.gioco .due .leggero{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #fff9;min-height:44px;font-weight:500}
@@ -60,7 +67,7 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
 .passi b{display:block;font-size:16px}
 .nota{margin-top:40px;max-width:62ch;color:var(--tenue);font-size:15px;background:var(--carta)}
 @media(max-width:860px){.passi{grid-template-columns:1fr;gap:14px;margin-top:32px}main{padding:28px 18px 40px 42px}main::before{left:25px}h1{-webkit-text-stroke-width:2px;margin-bottom:6px}.sotto{font-size:17px}.cose{grid-template-columns:1fr;gap:28px;margin-top:24px}}
-@media(max-width:560px){.gioco{grid-template-columns:84px 1fr;gap:8px 14px;padding:14px}.gioco>button,.gioco .due{grid-column:1/-1}.fig{--c:42px;height:76px}.poker .fig{--c:34px}.poker .carta+.carta{margin-left:-24px}.cart{grid-template-columns:repeat(3,24px)}.cart s{height:21px;font-size:12px;line-height:21px}.cart s:nth-child(4n){display:none}.gioco h3{font-size:22px}}
+@media(max-width:560px){.gioco{grid-template-columns:84px 1fr;gap:8px 14px;padding:14px}.gioco>button,.gioco .due{grid-column:1/-1}.fig{--c:42px;height:76px}.poker .fig{--c:34px}:is(.impostore,.briscola,.scopa) .fig{--c:38px}.fig>svg,.lupus .fig>svg{height:70px}.poker .carta+.carta{margin-left:-24px}.cart{grid-template-columns:repeat(3,24px)}.cart s{height:21px;font-size:12px;line-height:21px}.cart s:nth-child(4n){display:none}.gioco h3{font-size:22px}}
 </style>
 </head>
 <body class="quadretti">
@@ -76,12 +83,51 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
       <button class="pieno">Entra</button>
     </form>
     <section aria-labelledby="crea">
-      <h2 id="crea" style="margin-bottom:14px">Crea una partita</h2>
+      <h2 id="crea">Crea una partita</h2>
+      <h3 class="gruppo">In compagnia</h3>
       <ul class="giochi">
         <li class="gioco tombola">
           <div class="fig" aria-hidden="true"><div class="cart"><s>7</s><s></s><s class="k">24</s><s>31</s><s></s><s class="k">18</s><s>26</s><s></s><s>9</s><s>15</s><s></s><s>90</s></div></div>
           <div><h3>Tombola</h3><p>Il tabellone sta su un computer o sulla TV, le cartelle sui telefoni. Ogni vincita è una sfida da superare.</p><p class="etich"><span>Tabellone in TV</span><span>Con sfide</span></p></div>
           <button id="creaTombola">Crea tombola</button>
+        </li>
+        <li class="gioco verita">
+          <div class="fig" aria-hidden="true"><div class="carta"><b>?</b></div><div class="carta r"><b>!</b></div><div class="carta"><b>✗</b></div></div>
+          <div><h3>Obbligo, verità o non ho mai</h3><p>A turno: verità o obbligo, oppure «non ho mai» per tutti. Chi passa beve; alla fine la classifica dei più coraggiosi.</p><p class="etich"><span>Soft, festa o hot</span><span>Anche con un telefono solo</span></p></div>
+          <div class="due"><button id="creaVr">Crea tavolo</button><button id="telVr" class="leggero">Un telefono solo</button></div>
+        </li>
+        <li class="gioco impostore">
+          <div class="fig" aria-hidden="true"><div class="carta"><b>sì</b></div><div class="carta"><b>sì</b></div><div class="carta r"><b>?</b></div></div>
+          <div><h3>L'impostore</h3><p>Tutti conoscono la parola segreta tranne uno. Indizi, sospetti, voto: chi sta bluffando?</p><p class="etich"><span>Da 3 a 12 giocatori</span><span>Più di 700 parole</span></p></div>
+          <button id="creaIm">Crea tavolo</button>
+        </li>
+        <li class="gioco lupus">
+          <div class="fig" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="#f7d774"/><path d="M10 14l16 16h28L70 14l-1 30-10 12-9 16H30L21 56 11 44z" fill="#232b5e"/><path d="M22 41l12 5-3 5zM58 41l-12 5 3 5z" fill="#f7b92f"/><path d="M34 63h12l-6 7z" fill="#f7d774"/></svg></div>
+          <div><h3>Lupus in fabula</h3><p>Di notte i lupi scelgono, di giorno il villaggio vota. Il ruolo è segreto sul telefono e il narratore lo fa il sito.</p><p class="etich"><span>Da 6 a 16 giocatori</span><span>Senza narratore</span></p></div>
+          <button id="creaLu">Crea villaggio</button>
+        </li>
+        <li class="gioco dadi">
+          <div class="fig" aria-hidden="true"><svg viewBox="0 0 100 80"><g transform="rotate(-12 30 42)"><rect x="6" y="16" width="46" height="46" rx="10" fill="#fff"/><g fill="#172046"><circle cx="18" cy="28" r="5"/><circle cx="40" cy="28" r="5"/><circle cx="29" cy="39" r="5"/><circle cx="18" cy="50" r="5"/><circle cx="40" cy="50" r="5"/></g></g><g transform="rotate(10 72 44)"><rect x="52" y="24" width="42" height="42" rx="9" fill="#fff"/><circle cx="73" cy="45" r="7" fill="#cf2430"/></g></svg></div>
+          <div><h3>Bugiardo con i dadi</h3><p>Vedi solo i tuoi dadi. Rilancia, oppure dai del bugiardo a chi ha parlato prima: chi sbaglia perde un dado.</p><p class="etich"><span>Da 2 a 8 giocatori</span><span>Bluff</span></p></div>
+          <button id="creaDa">Crea tavolo</button>
+        </li>
+      </ul>
+      <h3 class="gruppo">Con le carte</h3>
+      <ul class="giochi">
+        <li class="gioco briscola">
+          <div class="fig" aria-hidden="true"><div class="carta it" data-it="1c"></div><div class="carta it" data-it="3b"></div><div class="carta it" data-it="10s"></div></div>
+          <div><h3>Briscola</h3><p>In due, in tre o a coppie. Se manca qualcuno, al suo posto gioca la CPU.</p><p class="etich"><span>Da 1 a 4 giocatori</span><span>Anche contro la CPU</span></p></div>
+          <button id="creaBr">Crea tavolo</button>
+        </li>
+        <li class="gioco scopa">
+          <div class="fig" aria-hidden="true"><div class="carta it" data-it="7d"></div><div class="carta it" data-it="4s"></div><div class="carta it" data-it="3c"></div></div>
+          <div><h3>Scopa</h3><p>In due, in tre o a coppie. Primiera, settebello e scope le conta il sito.</p><p class="etich"><span>Da 1 a 4 giocatori</span><span>Anche contro la CPU</span></p></div>
+          <button id="creaSc">Crea tavolo</button>
+        </li>
+        <li class="gioco sette">
+          <div class="fig" aria-hidden="true"><div class="carta it" data-it="7d"></div><div class="carta it" data-it="9c"></div></div>
+          <div><h3>Sette e mezzo</h3><p>Come il blackjack, ma con le carte italiane. Il banco gioca da solo e il re di denari è la matta.</p><p class="etich"><span>Fino a 7 giocatori</span><span>Fiches finte</span></p></div>
+          <button id="creaSm">Crea tavolo</button>
         </li>
         <li class="gioco bj">
           <div class="fig" aria-hidden="true"><div class="carta"><b>A</b><i>♠</i></div><div class="carta r"><b>K</b><i>♥</i></div></div>
@@ -92,11 +138,6 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
           <div class="fig" aria-hidden="true"><div class="carta"><b>A</b><i>♣</i></div><div class="carta r"><b>A</b><i>♦</i></div><div class="carta dorso"></div><div class="carta r"><b>A</b><i>♥</i></div><div class="carta"><b>A</b><i>♠</i></div></div>
           <div><h3>Texas Hold'em</h3><p>Due carte a testa e cinque in tavola, tra amici. Il banco dà le carte e conta i piatti.</p><p class="etich"><span>Da 2 a 8 giocatori</span><span>Fiches finte</span></p></div>
           <button id="creaPk">Crea tavolo</button>
-        </li>
-        <li class="gioco verita">
-          <div class="fig" aria-hidden="true"><div class="carta"><b>?</b></div><div class="carta r"><b>!</b></div><div class="carta"><b>✗</b></div></div>
-          <div><h3>Obbligo, verità o non ho mai</h3><p>A turno: verità o obbligo, oppure «non ho mai» per tutti. Chi passa beve; alla fine la classifica dei più coraggiosi.</p><p class="etich"><span>Soft, festa o hot</span><span>Anche con un telefono solo</span></p></div>
-          <div class="due"><button id="creaVr">Crea tavolo</button><button id="telVr" class="leggero">Un telefono solo</button></div>
         </li>
       </ul>
       <div class="riprendi" id="riprendi"></div>
@@ -110,7 +151,8 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
   <p class="nota">Chi crea la partita tiene la pagina aperta fino alla fine: è il suo dispositivo a collegare gli altri. Una partita rimasta vuota per 5 minuti si cancella da sola. Le fiches sono finte e non valgono denaro.</p>
 </main>
 <script type="module">
-import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=4';
+import { creaItaliane } from './comune/italiane.js?v=1';
+import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=5';
 const $ = id => document.getElementById(id);
 // La tombola ha la sua pagina e il suo codice: da qui si apre soltanto, senza toccarla.
 const TOMBOLA = 'https://foglio24.github.io/tombola-capodanno/', KT = 'tombola-capodanno-v1';
@@ -135,12 +177,13 @@ $('entra').onsubmit = e => {
   if (!salvaNome()) return errore('Scrivi il tuo nome.', 'nome');
   if (c.length === 6) { location.href = TOMBOLA + '#gioca-' + c; return }
   if (c.length === 7 && LETTERE[c[0]]) { location.href = LETTERE[c[0]] + '/#gioca-' + c; return }
-  errore(c ? 'Questo codice non corrisponde a nessun gioco. La tombola ha 6 lettere; blackjack, poker e obbligo o verità 7, e cominciano con B, P o V.' : 'Scrivi il codice della partita.', 'codice');
+  errore(c ? 'Questo codice non corrisponde a nessun gioco. La tombola ha 6 lettere, gli altri giochi 7: controllalo con chi te l\'ha dato.' : 'Scrivi il codice della partita.', 'codice');
 };
 $('creaTombola').onclick = () => { salvaNome(); location.href = TOMBOLA + '#host-' + nuovoCodice('') };
-$('creaBj').onclick = () => { salvaNome(); location.href = 'blackjack/#tavolo-' + nuovoCodice('B') + '-nuovo' };
-$('creaPk').onclick = () => { salvaNome(); location.href = 'poker/#tavolo-' + nuovoCodice('P') + '-nuovo' };
-$('creaVr').onclick = () => { salvaNome(); location.href = 'verita/#tavolo-' + nuovoCodice('V') + '-nuovo' };
+// lettera del codice, nome per l'ultima partita aperta, testo del tasto per riprenderla
+const GIOCHI = [['V', 'vr', 'obbligo o verità'], ['T', 'im', 'l\'impostore'], ['L', 'lu', 'lupus in fabula'], ['D', 'da', 'bugiardo con i dadi'], ['R', 'br', 'la briscola'], ['S', 'sc', 'la scopa'], ['M', 'sm', 'sette e mezzo'], ['B', 'bj', 'il blackjack'], ['P', 'pk', 'il poker']];
+for (const [l, k] of GIOCHI) $('crea' + k[0].toUpperCase() + k[1]).onclick = () => { salvaNome(); location.href = `${LETTERE[l]}/#tavolo-${nuovoCodice(l)}-nuovo` };
+const mazzo = creaItaliane(); for (const d of document.querySelectorAll('[data-it]')) d.outerHTML = mazzo.carta(d.dataset.it, '').replace(/ nuova" style="[^"]*"/, '"');
 // si cancella qui quella di prima, e l'indirizzo resta lo stesso: così funziona anche se il telefono ha ancora in memoria una pagina del gioco meno recente
 $('telVr').onclick = () => { try { localStorage.removeItem('fg-vr-TELEFONO') } catch { /* memoria bloccata */ } location.href = 'verita/#telefono' };
 // la partita con un telefono solo, se è rimasta a metà nelle ultime 3 ore; il tasto del gioco ne apre sempre una nuova
@@ -153,7 +196,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload() });
 // le partite vuote da più di 5 minuti si cancellano; la tombola fa lo stesso con le sue
 pulisciVecchie();
 let ultimaT = leggi(KT + '-host'); try { if (ultimaT && !(Date.now() - (JSON.parse(leggi(KT + '-vivo-' + ultimaT)) || 0) < 5 * 60000)) ultimaT = '' } catch { ultimaT = '' }
-for (const [c, testo, via] of [[leggi('fg-ultimo-bj') || leggi('fg-ultimo'), 'Riprendi il blackjack', c => 'blackjack/#tavolo-' + c], [leggi('fg-ultimo-pk'), 'Riprendi il poker', c => 'poker/#tavolo-' + c], [leggi('fg-ultimo-vr'), 'Riprendi obbligo o verità', c => 'verita/#tavolo-' + c], [ultimaT, 'Riprendi la tombola', c => TOMBOLA + '#host-' + c]]) {
+for (const [c, testo, via] of [...GIOCHI.map(([l, k, t]) => [leggi('fg-ultimo-' + k) || (k === 'bj' ? leggi('fg-ultimo') : ''), 'Riprendi ' + t, c => `${LETTERE[l]}/#tavolo-${c}`]), [ultimaT, 'Riprendi la tombola', c => TOMBOLA + '#host-' + c]]) {
   if (!/^[A-Z]{6,7}$/.test(c || '') || c.length === 7 && scaduta(c)) continue;
   const b = document.createElement('button'); b.textContent = `${testo} ${c}`; b.onclick = () => { salvaNome(); location.href = via(c) }; $('riprendi').append(b);
 }

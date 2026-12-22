@@ -1,6 +1,6 @@
 // Tutto ciò che i tavoli hanno in comune: collegamento, sala d'attesa, impostazioni, menu, inviti.
 // Ogni gioco porta il suo motore (M) e disegna da sé solo la partita vera e propria.
-import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica } from './rete.js?v=4';
+import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica } from './rete.js?v=5';
 import { avviso, partitaChiusa } from './ui.js?v=3';
 import { tastoSchermo } from './schermo.js?v=2';
 
@@ -8,8 +8,8 @@ export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 export const n = x => Math.round(x).toLocaleString('it-IT', { useGrouping: 'always' });
 export const iniziale = s => esc([...String(s)][0]?.toUpperCase() || '?');
-// Ogni giocatore ha un colore suo, uguale su tutti gli schermi: dipende dal nome, e due al tavolo non hanno mai lo stesso.
-const TINTE = ['#2c6fc4', '#b8540f', '#7a4bc4', '#14784a', '#b52c80', '#0b7682', '#86561f', '#56657a'];
+// Ogni giocatore ha un colore suo, uguale su tutti gli schermi: dipende dal nome, e due al tavolo non hanno mai lo stesso (fino a 16).
+const TINTE = ['#2c6fc4', '#b8540f', '#7a4bc4', '#14784a', '#b52c80', '#0b7682', '#86561f', '#56657a', '#a83232', '#4f6d1c', '#3949a3', '#8a4a7c', '#1d6f95', '#5d4a3a', '#5a3d8f', '#2f7566'];
 export function colori(posti) {
   const presi = new Set();
   return posti.map(p => {
@@ -127,11 +127,11 @@ export function avviaTavolo(cfg) {
       gioco, codice, nuovo: !!nuovo, suStato, suAvviso: avviso,
       suPronto: () => {
         scrivi(ultimo, codice);
-        if (siedo) M.siede(T, IO, nome);
+        if (siedo) M.siede(T, IO, nome, Date.now());
         cambiato(); battito(250, () => { if (M.passo(T, Date.now())) cambiato() });
       },
       suMessaggio: (pid, d) => {
-        if (d.t === 'entra') { M.siede(T, pid, d.nome); cambiato() }
+        if (d.t === 'entra') { M.siede(T, pid, d.nome, Date.now()); cambiato() }
         else if (d.t === 'az' && M.azione(T, pid, d, Date.now())) cambiato();
       },
       suVia: pid => { M.esce(T, pid, Date.now()); cambiato() },
@@ -213,7 +213,7 @@ export function avviaTavolo(cfg) {
     $('bSiedo').textContent = siedo ? 'Non giocare da questo schermo' : 'Gioca anche da questo schermo';
     $('dMenu').showModal();
   };
-  $('bSiedo').onclick = () => { siedo = !siedo; scrivi('fg-siedo-' + codice, siedo ? '1' : '0'); if (T && rete) { siedo ? M.siede(T, IO, nome) : M.esce(T, IO, Date.now()); cambiato() } $('dMenu').close() };
+  $('bSiedo').onclick = () => { siedo = !siedo; scrivi('fg-siedo-' + codice, siedo ? '1' : '0'); if (T && rete) { siedo ? M.siede(T, IO, nome, Date.now()) : M.esce(T, IO, Date.now()); cambiato() } $('dMenu').close() };
   $('bNuova').onclick = () => { if (T && confirm(cfg.testi?.nuova || 'Tornare alla sala d\'attesa? La partita riparte da capo, con le fiches iniziali per tutti.') && M.ricomincia(T)) { cambiato(); $('dMenu').close() } };
   if (M.termina) $('bTermina').onclick = () => { if (T && confirm(cfg.testi?.termina || 'Terminare la partita adesso? Vince chi ha più fiches.') && M.termina(T)) { cambiato(); $('dMenu').close() } };
   for (const b of document.querySelectorAll('[data-chiudi]')) b.onclick = () => b.closest('dialog').close();
@@ -223,7 +223,7 @@ export function avviaTavolo(cfg) {
   $('fNome').onsubmit = e => {
     if (!$('nome').value.trim()) { e.preventDefault(); $('nome').focus(); return }
     nome = pulisci($('nome').value); scrivi('fg-nome', nome);
-    if (!rete) inizia(); else if (!banco) rete.entra(); else if (siedo) { M.siede(T, IO, nome); cambiato() }
+    if (!rete) inizia(); else if (!banco) rete.entra(); else if (siedo) { M.siede(T, IO, nome, Date.now()); cambiato() }
   };
   if (banco && !telefono) {
     // chiudere questa pagina ferma il tavolo per tutti

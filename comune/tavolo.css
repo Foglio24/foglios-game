@@ -5,6 +5,12 @@
  --slab:"Alfa Slab One",Georgia,serif}
 body.poker{--bg:#5c1727;--deep:#43101c;--well:#310a14;--line:#7b2b3c;--soft:#ecc3cc}
 body.verita{--bg:#3b2266;--deep:#2a1748;--well:#1e1034;--line:#55358a;--soft:#d6c6f0}
+body.sette{--bg:#6b3a0c;--deep:#4d2806;--well:#381c03;--line:#8a5320;--soft:#f0d2ac}
+body.briscola{--bg:#0d4f60;--deep:#083a48;--well:#052b36;--line:#1c6c80;--soft:#b2dbe6}
+body.scopa{--bg:#1f3f7a;--deep:#152c58;--well:#0e2042;--line:#35599c;--soft:#c0d2f2}
+body.impostore{--bg:#7a1f4b;--deep:#591435;--well:#410d26;--line:#9a3a69;--soft:#f3c3da}
+body.lupus{--bg:#1c2350;--deep:#131939;--well:#0c1028;--line:#363f7c;--soft:#c3caf0}
+body.dadi{--bg:#73301a;--deep:#532010;--well:#3b1509;--line:#94492f;--soft:#f3cdbd}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;
@@ -79,6 +85,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var
  .via-sala{position:sticky;bottom:-28px;margin:0 -14px -28px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:var(--deep);box-shadow:0 -2px 0 #0003}
  .invito .qr img,.invito .qr canvas{width:min(170px,44vw)}}
 @media(max-width:430px){.barra button#bInvita b{display:block}}
+@media(max-width:380px){.barra{gap:6px;padding-left:8px;padding-right:8px}.barra button#bInvita{padding:0 9px;font-size:14px}.barra button#bInvita b{letter-spacing:.03em}.barra .schermo{padding:0 8px}}
 
 /* finestre */
 dialog{border:0;border-radius:18px;padding:22px;color:var(--brown);background:var(--paper);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 8px 0 var(--paper2),0 20px 40px #0007}
@@ -111,6 +118,13 @@ a.bottone.pieno{background:var(--red);color:#fff;box-shadow:0 5px 0 #7d0f18}
 .vuota{width:var(--c,54px);height:calc(var(--c,54px)*1.42);border:2px dashed #ffffff38;border-radius:calc(var(--c,54px)*.12);flex:none}
 .carta.nuova{animation:dai .36s both cubic-bezier(.2,.8,.3,1)}
 @keyframes dai{from{transform:translateY(-26vh) rotate(-22deg) scale(.8);opacity:0}}
+
+/* carte italiane: il disegno riempie il cartoncino */
+.carta.it{padding:0;min-height:0;overflow:hidden;display:block}
+.carta.it svg{display:block;width:100%;height:100%}
+.carta.it text{font:400 33px/1 var(--slab);letter-spacing:-.04em;paint-order:stroke;stroke:#fdf5e4;stroke-width:5px;stroke-linejoin:round}
+.segno{width:1.15em;height:1.15em;vertical-align:-.22em;overflow:visible}
+.cartina{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;background:var(--paper);color:var(--brown);font:400 .95em/1.1 var(--slab);white-space:nowrap}
 
 /* gettoni: dischi con il bordo a tratti, come quelli veri */
 .gett{--g:22px;display:inline-grid;place-items:center;width:var(--g);height:var(--g);border-radius:50%;background:var(--f);border:calc(var(--g)*.14) dashed var(--b,#fff);box-shadow:0 0 0 1px #0004,0 2px 3px #0005;color:var(--t,#fff);flex:none;font-weight:700}
@@ -146,7 +160,7 @@ a.bottone.pieno{background:var(--red);color:#fff;box-shadow:0 5px 0 #7d0f18}
 #azioni p{font-size:16px;text-align:center;color:var(--soft)}
 #azioni>button{flex:1 1 112px;max-width:240px;font-size:18px;font-weight:700;min-height:56px}
 @media(max-width:430px){#azioni{gap:8px}#azioni>button{padding:0 6px;font-size:17px;flex-basis:84px}}
-@media(max-width:340px){#azioni>button{font-size:15px}}
+@media(max-width:340px){#azioni>button{font-size:15px}.barra{gap:5px}.barra button{padding:0 7px;font-size:14px}.barra .schermo{padding:0 7px}}
 #azioni>button:only-child{max-width:340px}
 #azioni>button.lieve{flex:0 1 auto;font-size:16px}
 #azioni>button.consigliato{outline:3px solid var(--gold);outline-offset:3px}
