@@ -141,7 +141,8 @@ $('creaTombola').onclick = () => { salvaNome(); location.href = TOMBOLA + '#host
 $('creaBj').onclick = () => { salvaNome(); location.href = 'blackjack/#tavolo-' + nuovoCodice('B') + '-nuovo' };
 $('creaPk').onclick = () => { salvaNome(); location.href = 'poker/#tavolo-' + nuovoCodice('P') + '-nuovo' };
 $('creaVr').onclick = () => { salvaNome(); location.href = 'verita/#tavolo-' + nuovoCodice('V') + '-nuovo' };
-$('telVr').onclick = () => { location.href = 'verita/#telefono-nuovo' };
+// si cancella qui quella di prima, e l'indirizzo resta lo stesso: così funziona anche se il telefono ha ancora in memoria una pagina del gioco meno recente
+$('telVr').onclick = () => { try { localStorage.removeItem('fg-vr-TELEFONO') } catch { /* memoria bloccata */ } location.href = 'verita/#telefono' };
 // la partita con un telefono solo, se è rimasta a metà nelle ultime 3 ore; il tasto del gioco ne apre sempre una nuova
 let tel = null; try { tel = JSON.parse(leggi('fg-vr-TELEFONO')) } catch { /* illeggibile */ }
 if (tel?.fase === 'gioco' && Date.now() - tel.visto < 3 * 3600000) {
