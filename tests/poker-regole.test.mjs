@@ -85,3 +85,16 @@ test('gli altri non vedono mai le mie carte prima dello showdown, né il mazzo',
   v.posti.forEach((p, i) => i !== v.io && assert.deepEqual(p.carte, [null, null]));
   assert.equal(v.posti[v.io].carte.filter(Boolean).length, 2);
 });
+
+test('tra una mano e l\'altra: 3 secondi se lasciano tutti, 5 se si guardano le carte', () => {
+  const T = tavolo([1000, 1000]), t = 5e8;
+  P.azione(T, T.posti[T.turno].pid, { a: 'lascia', k: T.giro }, t);
+  assert.equal(T.fase, 'esito'); assert.equal(T.scade, t + 3000);
+  assert.equal(P.passo(T, t + 2999), false); assert.ok(P.passo(T, t + 3000)); assert.equal(T.fase, 'gioco');
+  const U = tavolo([1000, 1000]); let q = t;
+  for (let i = 0; i < 60 && U.fase !== 'esito'; i++) {
+    const p = U.posti[U.turno]; q += 10;
+    if (!P.azione(U, p.pid, { a: 'check', k: U.giro }, q)) P.azione(U, p.pid, { a: 'vedi', k: U.giro }, q);
+  }
+  assert.equal(U.fase, 'esito'); assert.equal(U.tavola.length, 5); assert.equal(U.scade, q + 5000);
+});

@@ -1,5 +1,5 @@
 import { avviaTavolo, creaCarte, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=9';
-import * as M from './motore.js?v=4';
+import * as M from './motore.js?v=5';
 
 const schema = [
   { k: 'fiches', t: 'Fiches per giocatore', scelte: [[500, '500'], [1000, '1.000'], [2000, '2.000'], [5000, '5.000']] },

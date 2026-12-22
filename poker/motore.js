@@ -2,7 +2,7 @@
 // l'ora arriva da fuori (t). Il tavolo T vive solo sul dispositivo di chi l'ha creato; agli altri va
 // vista(T, pid, t), che contiene le carte coperte del solo giocatore a cui è destinata.
 export const POSTI = 8;
-export const TEMPI = { assente: 3000, attesa: 5000, strada: 1300, esito: 7000 };
+export const TEMPI = { assente: 3000, attesa: 5000, strada: 1300, esito: 5000, lasciano: 3000 }; // esito: si guardano le carte; lasciano: hanno lasciato tutti, non c'è niente da guardare
 // Impostazioni: chi crea il tavolo le sceglie nella sala d'attesa. Ogni voce ha solo i valori elencati.
 export const SCELTE = {
   fiches: [500, 1000, 2000, 5000],
@@ -187,7 +187,7 @@ function chiudi(T, t) {
   if (resto) { resto.p.inv -= resto.tot; resto.p.puntata = Math.min(resto.p.puntata, resto.p.inv) } // il piatto mostrato è quello vinto davvero
   T.esito = { piatti, vinto, forza: Object.fromEntries(Object.entries(forza).map(([i, r]) => [i, nome(r)])) };
   for (const p of T.posti) { const c = conto(T, p.pid); if (p.inv && !c.fiches) c.zero = T.mano } // per la classifica
-  T.fase = 'esito'; T.scade = t + TEMPI.esito; T.giro++;
+  T.fase = 'esito'; T.scade = t + (senzaShow ? TEMPI.lasciano : TEMPI.esito); T.giro++;
 }
 
 /* ---------- azioni ---------- */

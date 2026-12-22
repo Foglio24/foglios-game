@@ -2,7 +2,7 @@
 // Il tavolo T vive solo sul dispositivo che fa da banco; agli altri va vista(T, pid, t), che non
 // contiene né il mazzo né la carta coperta.
 export const POSTI = 7, MAZZI = 6;
-export const TEMPI = { assente: 4000, banco: 900, esito: 7000 };
+export const TEMPI = { assente: 4000, banco: 900, esito: 3000 };
 // Impostazioni: chi crea il tavolo le sceglie nella sala d'attesa. Ogni voce ha solo i valori elencati.
 export const SCELTE = {
   fiches: [500, 1000, 2000, 5000],
