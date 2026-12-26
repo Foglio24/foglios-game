@@ -1,6 +1,6 @@
-import { avviaTavolo, $, esc, metti } from '../comune/sala.js?v=11';
+import { avviaTavolo, $, esc, metti } from '../comune/sala.js?v=12';
 import { SEMI, nomeCarta } from '../comune/italiane.js?v=2';
-import { banchetto, schemaGiocatori, righeGiocatori, a_ } from '../comune/tavolo-carte.js?v=2';
+import { banchetto, schemaGiocatori, righeGiocatori, a_ } from '../comune/tavolo-carte.js?v=3';
 import * as M from './motore.js?v=2';
 
 const schema = [...schemaGiocatori,

@@ -10,6 +10,7 @@ body.briscola{--bg:#0d4f60;--deep:#083a48;--well:#052b36;--line:#1c6c80;--soft:#
 body.scopa{--bg:#1f3f7a;--deep:#152c58;--well:#0e2042;--line:#35599c;--soft:#c0d2f2}
 body.impostore{--bg:#7a1f4b;--deep:#591435;--well:#410d26;--line:#9a3a69;--soft:#f3c3da}
 body.lupus{--bg:#1c2350;--deep:#131939;--well:#0c1028;--line:#363f7c;--soft:#c3caf0}
+body.fiera{--bg:#5c5410;--deep:#403a08;--well:#2c2804;--line:#7d7426;--soft:#ece2a8}
 body.dadi{--bg:#73301a;--deep:#532010;--well:#3b1509;--line:#94492f;--soft:#f3cdbd}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}

@@ -1,6 +1,6 @@
 // Tutto ciò che i tavoli hanno in comune: collegamento, sala d'attesa, impostazioni, menu, inviti.
 // Ogni gioco porta il suo motore (M) e disegna da sé solo la partita vera e propria.
-import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica, tieniSveglio } from './rete.js?v=6';
+import { apriTavolo, entraTavolo, battito, pulisci, scaduta, dimentica, tieniSveglio } from './rete.js?v=7';
 import { avviso, partitaChiusa } from './ui.js?v=3';
 import { tastoSchermo } from './schermo.js?v=2';
 import { suona, leggiForte, prepara, acceso, accendi } from './suoni.js?v=1';

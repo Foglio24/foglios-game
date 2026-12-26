@@ -19,7 +19,7 @@ const P256 = { name: 'ECDH', namedCurve: 'P-256' };
 
 // La prima lettera dice il gioco: così la home sa dove portare chi ha solo il codice.
 // La tombola ha codici di 6 lettere, gli altri giochi di 7.
-export const LETTERE = { B: 'blackjack', P: 'poker', V: 'verita', M: 'sette', R: 'briscola', S: 'scopa', T: 'impostore', L: 'lupus', D: 'dadi' };
+export const LETTERE = { B: 'blackjack', P: 'poker', V: 'verita', M: 'sette', R: 'briscola', S: 'scopa', T: 'impostore', L: 'lupus', D: 'dadi', F: 'mercante' };
 export function nuovoCodice(lettera) {
   let c = lettera || '';
   while (c.length < (lettera ? 7 : 6)) { const x = crypto.getRandomValues(new Uint8Array(1))[0]; if (x < 240) c += ABC[x % 24] }
@@ -59,7 +59,7 @@ export function pulisciVecchie() {
   const via = [];
   try {
     for (const k of Object.keys(localStorage)) {
-      const m = /^fg-(?:bj|pk|vr|sm|br|sc|im|lu|da)-([A-Z]{7})$/.exec(k);
+      const m = /^fg-(?:bj|pk|vr|sm|br|sc|im|lu|da|mf)-([A-Z]{7})$/.exec(k);
       if (m && scaduta(m[1])) { dimentica(m[1]); via.push(m[1]) }
     }
     for (const k of Object.keys(localStorage)) if (k.startsWith(VIVO) && scaduta(k.slice(VIVO.length))) localStorage.removeItem(k);

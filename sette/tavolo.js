@@ -1,4 +1,4 @@
-import { avviaTavolo, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=11';
+import { avviaTavolo, gettone, $, esc, n, colori, avatar, metti, riscrivi } from '../comune/sala.js?v=12';
 import { creaItaliane } from '../comune/italiane.js?v=2';
 import * as M from './motore.js?v=2';
 

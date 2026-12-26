@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f9fc">
-<meta name="description" content="Tombola, briscola, scopa, poker, lupus in fabula e altri giochi online con gli amici: ognuno dal suo dispositivo, basta un codice.">
+<meta name="description" content="Tombola, mercante in fiera, briscola, scopa, poker, lupus in fabula e altri giochi online con gli amici: ognuno dal suo dispositivo, basta un codice.">
 <title>Foglio's Game</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
@@ -41,7 +41,7 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
 .gioco button{background:#fff;color:var(--inchiostro);font-weight:700;min-height:52px;white-space:nowrap}
 .gioco button:hover{background:var(--giallo)}
 .gruppo{font-weight:700;font-size:17px;margin:20px 0 10px}.gruppo:first-of-type{margin-top:8px}
-.impostore{background-color:#8a2354}.lupus{background-color:#232b5e}.dadi{background-color:#8a3a20}.sette{background-color:#8a4a10}.briscola{background-color:#0f5c70}.scopa{background-color:#2a529b}
+.impostore{background-color:#8a2354}.lupus{background-color:#232b5e}.dadi{background-color:#8a3a20}.mercante{background-color:#6b6110}.mercante .fig{gap:0}.mercante .figu{width:58px;height:79px;padding:3px;border-radius:7px;background:#fff;box-shadow:0 3px 8px #0005;flex:none}.mercante .figu svg{width:100%;height:100%;border-radius:4px;background:var(--fondo)}.mercante .figu b{display:none}.mercante .figu+.figu{margin-left:-24px}.mercante .figu:nth-child(2){transform:translateY(-4px)}.mercante .figu:first-child{transform:rotate(-11deg) translateY(3px)}.mercante .figu:last-child{transform:rotate(11deg) translateY(3px)}.sette{background-color:#8a4a10}.briscola{background-color:#0f5c70}.scopa{background-color:#2a529b}
 .fig>svg{height:92px;max-width:100%}.lupus .fig>svg{height:96px}
 .carta.it{overflow:hidden}.carta.it svg{display:block;width:100%;height:100%}.carta.it text{font:400 33px/1 var(--slab);letter-spacing:-.04em;paint-order:stroke;stroke:#fff;stroke-width:5px}
 .impostore .fig{--c:48px}.impostore .carta b{font-size:1.15em;top:14%;letter-spacing:-.02em}.impostore .carta.r b{font-size:1.6em}.impostore .carta+.carta{margin-left:-17px}
@@ -67,7 +67,7 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
 .passi b{display:block;font-size:16px}
 .nota{margin-top:40px;max-width:62ch;color:var(--tenue);font-size:15px;background:var(--carta)}
 @media(max-width:860px){.passi{grid-template-columns:1fr;gap:14px;margin-top:32px}main{padding:28px 18px 40px 42px}main::before{left:25px}h1{-webkit-text-stroke-width:2px;margin-bottom:6px}.sotto{font-size:17px}.cose{grid-template-columns:1fr;gap:28px;margin-top:24px}}
-@media(max-width:560px){.gioco{grid-template-columns:84px 1fr;gap:8px 14px;padding:14px}.gioco>button,.gioco .due{grid-column:1/-1}.fig{--c:42px;height:76px}.poker .fig{--c:34px}:is(.impostore,.briscola,.scopa) .fig{--c:38px}.fig>svg,.lupus .fig>svg{height:70px}.poker .carta+.carta{margin-left:-24px}.cart{grid-template-columns:repeat(3,24px)}.cart s{height:21px;font-size:12px;line-height:21px}.cart s:nth-child(4n){display:none}.gioco h3{font-size:22px}}
+@media(max-width:560px){.mercante .figu{width:42px;height:58px}.mercante .figu+.figu{margin-left:-18px}.gioco{grid-template-columns:84px 1fr;gap:8px 14px;padding:14px}.gioco>button,.gioco .due{grid-column:1/-1}.fig{--c:42px;height:76px}.poker .fig{--c:34px}:is(.impostore,.briscola,.scopa) .fig{--c:38px}.fig>svg,.lupus .fig>svg{height:70px}.poker .carta+.carta{margin-left:-24px}.cart{grid-template-columns:repeat(3,24px)}.cart s{height:21px;font-size:12px;line-height:21px}.cart s:nth-child(4n){display:none}.gioco h3{font-size:22px}}
 </style>
 </head>
 <body class="quadretti">
@@ -114,6 +114,11 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
       </ul>
       <h3 class="gruppo">Con le carte</h3>
       <ul class="giochi">
+        <li class="gioco mercante">
+          <div class="fig" aria-hidden="true" id="figMf"></div>
+          <div><h3>Il mercante in fiera</h3><p>Aste, colpi di fortuna e carte coperte. Il mercante lo fa il sito: dà le carte, vende, gira il mazzo e paga i premi.</p><p class="etich"><span>Da 2 a 12 giocatori</span><span>Soldi finti</span></p></div>
+          <button id="creaMf">Crea fiera</button>
+        </li>
         <li class="gioco briscola">
           <div class="fig" aria-hidden="true"><div class="carta it" data-it="1c"></div><div class="carta it" data-it="3b"></div><div class="carta it" data-it="10s"></div></div>
           <div><h3>Briscola</h3><p>In due, in tre o a coppie. Se manca qualcuno, al suo posto gioca la CPU.</p><p class="etich"><span>Da 1 a 4 giocatori</span><span>Anche contro la CPU</span></p></div>
@@ -151,8 +156,9 @@ h1{font:400 clamp(46px,10.5vw,132px)/.95 var(--slab);letter-spacing:.005em;margi
   <p class="nota">Chi crea la partita tiene la pagina aperta fino alla fine: è il suo dispositivo a collegare gli altri. Una partita rimasta vuota per 5 minuti si cancella da sola. Le fiches sono finte e non valgono denaro.</p>
 </main>
 <script type="module">
+import { figura } from './mercante/carte.js?v=1';
 import { creaItaliane } from './comune/italiane.js?v=2';
-import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=6';
+import { nuovoCodice, LETTERE, pulisci, pulisciVecchie, scaduta } from './comune/rete.js?v=7';
 const $ = id => document.getElementById(id);
 // La tombola ha la sua pagina e il suo codice: da qui si apre soltanto, senza toccarla.
 const TOMBOLA = 'https://foglio24.github.io/tombola-capodanno/', KT = 'tombola-capodanno-v1';
@@ -181,8 +187,9 @@ $('entra').onsubmit = e => {
 };
 $('creaTombola').onclick = () => { salvaNome(); location.href = TOMBOLA + '#host-' + nuovoCodice('') };
 // lettera del codice, nome per l'ultima partita aperta, testo del tasto per riprenderla
-const GIOCHI = [['V', 'vr', 'obbligo o verità'], ['T', 'im', 'l\'impostore'], ['L', 'lu', 'lupus in fabula'], ['D', 'da', 'bugiardo con i dadi'], ['R', 'br', 'la briscola'], ['S', 'sc', 'la scopa'], ['M', 'sm', 'sette e mezzo'], ['B', 'bj', 'il blackjack'], ['P', 'pk', 'il poker']];
+const GIOCHI = [['V', 'vr', 'obbligo o verità'], ['T', 'im', 'l\'impostore'], ['L', 'lu', 'lupus in fabula'], ['D', 'da', 'bugiardo con i dadi'], ['F', 'mf', 'il mercante in fiera'], ['R', 'br', 'la briscola'], ['S', 'sc', 'la scopa'], ['M', 'sm', 'sette e mezzo'], ['B', 'bj', 'il blackjack'], ['P', 'pk', 'il poker']];
 for (const [l, k] of GIOCHI) $('crea' + k[0].toUpperCase() + k[1]).onclick = () => { salvaNome(); location.href = `${LETTERE[l]}/#tavolo-${nuovoCodice(l)}-nuovo` };
+$('figMf').innerHTML = [3, 0, 26].map(i => figura(i)).join('');
 const mazzo = creaItaliane(); for (const d of document.querySelectorAll('[data-it]')) d.outerHTML = mazzo.carta(d.dataset.it, '').replace(/ nuova" style="[^"]*"/, '"');
 // si cancella qui quella di prima, e l'indirizzo resta lo stesso: così funziona anche se il telefono ha ancora in memoria una pagina del gioco meno recente
 // la partita con un telefono solo, se è rimasta a metà nelle ultime 3 ore; il tasto del gioco ne apre sempre una nuova

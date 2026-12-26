@@ -1,0 +1,105 @@
+/* Il mercante in fiera: una bancarella con il tendone a righe, le carte illustrate sopra e il tabellone di fianco sugli schermi larghi. */
+body.fiera{--tipo:#8a6a00}
+#tavolo{padding-top:10px}
+.mazzo{max-height:560px;width:min(620px,100%)}
+.punti li{width:88px}.punti li:not(.turno) .borsa{color:var(--gold)}
+.borsa{font-weight:700;font-variant-numeric:tabular-nums}.quante{font-size:12px;color:var(--soft)}.punti li.turno .quante{color:inherit}
+.punti li.passa{opacity:.5}
+.giro b{color:var(--gold)}
+
+/* carta: cornice crema, disegno su fondo pieno, nome sotto */
+.figu{--w:var(--c,92px);width:var(--w);flex:none;display:grid;grid-template-rows:1fr auto;height:calc(var(--w)*1.36);min-height:0;padding:calc(var(--w)*.05);border-radius:calc(var(--w)*.1);background:var(--paper);color:var(--brown);box-shadow:0 calc(var(--w)*.04) 0 #d8c39a,0 4px 10px #0006;overflow:hidden;position:relative}
+.figu svg{display:block;width:100%;height:100%;min-height:0;background:var(--fondo);border-radius:calc(var(--w)*.06)}
+.figu b{font:400 calc(var(--w)*.116)/1 var(--slab);text-align:center;white-space:nowrap;padding:calc(var(--w)*.055) 0 calc(var(--w)*.02)}
+.figu.retro{display:grid;grid-template-rows:1fr;place-items:center;border:calc(var(--w)*.06) solid var(--paper);background:repeating-linear-gradient(45deg,#ffffff24 0 2px,#0000 2px 8px),repeating-linear-gradient(-45deg,#ffffff24 0 2px,#0000 2px 8px),var(--red)}
+.figu.retro i{font:400 calc(var(--w)*.5)/1 var(--slab);color:#fff;text-shadow:0 2px 0 #0005}
+.figu.nuova{animation:gira .5s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes gira{from{transform:perspective(700px) rotateY(90deg) scale(.9)}}
+
+/* bancarella */
+.bancarella{display:grid;grid-template-rows:auto 1fr;width:100%;min-height:0;filter:drop-shadow(0 10px 18px #0005)}
+.tendone{height:clamp(26px,4.6dvh,44px);margin:0 -4px;z-index:1;border-radius:12px 12px 0 0;background:repeating-linear-gradient(90deg,var(--red) 0 34px,var(--paper) 34px 68px);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 16px) no-repeat,radial-gradient(circle at 17px 0,#000 16.5px,#0000 17px) bottom left/34px 17px repeat-x;mask:linear-gradient(#000 0 0) top/100% calc(100% - 16px) no-repeat,radial-gradient(circle at 17px 0,#000 16.5px,#0000 17px) bottom left/34px 17px repeat-x}
+.piano{margin-top:-17px;padding:26px 14px 16px;background:linear-gradient(#0003,#0000 40px),var(--well);border-radius:0 0 18px 18px;border-bottom:9px solid #8a5a25;display:grid;align-content:safe center;justify-items:center;gap:clamp(8px,1.6dvh,16px);text-align:center;min-height:0}
+.piano h2{font-size:clamp(18px,2.6dvh,24px);color:var(--soft)}
+.piano>p{font-size:16px;line-height:1.35;color:var(--soft);max-width:26em;text-wrap:balance}
+.piano .grido{font:400 clamp(26px,4.4dvh,40px)/1.1 var(--slab);color:var(--gold)}
+.ventaglio{display:flex;--c:clamp(58px,10dvh,92px);padding:6px}.ventaglio .figu+.figu{margin-left:calc(var(--c)*-.35)}.ventaglio .figu:first-child{transform:rotate(-10deg) translateY(5px)}.ventaglio .figu:last-child{transform:rotate(10deg) translateY(5px)}
+.lotto{display:flex;justify-content:center;gap:10px;--c:clamp(84px,min(18dvh,40vw),168px)}
+.lotto.l2{--c:clamp(80px,min(16dvh,36vw),150px)}.lotto.l3{--c:clamp(70px,min(14dvh,26vw),132px)}
+.mazzo .piano>.prezzo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;color:var(--ink);--v:34px}
+.prezzo b{font:400 clamp(30px,5dvh,46px)/1 var(--slab);color:var(--gold);font-variant-numeric:tabular-nums}
+.prezzo.viva b{animation:batte .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes batte{from{transform:scale(1.35)}}
+.mazzo .piano>.timbro{font:400 clamp(20px,3.2dvh,28px)/1 var(--slab);color:#fff;background:var(--red);padding:8px 16px;border-radius:8px;transform:rotate(-4deg);margin-top:calc(-1*clamp(26px,5dvh,46px));position:relative;box-shadow:0 4px 0 #7d0f18;animation:timbra .28s cubic-bezier(.3,1.5,.5,1) both}
+.timbro.no{background:#5b5648;box-shadow:0 4px 0 #35322a}
+@keyframes timbra{from{transform:rotate(-14deg) scale(1.9);opacity:0}}
+
+/* la bancarella resta ferma: cambia solo quello che c'è sopra */
+.mazzo>.bancarella.nuova{animation:none}.bancarella.nuova .piano>*{animation:arriva .28s ease-out both}
+@keyframes arriva{from{opacity:0;transform:translateY(10px)}}
+
+/* carte vincenti */
+.premi{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:clamp(8px,1.6vw,14px);width:100%;--c:clamp(44px,min(15dvh,calc((100vw - 80px)/var(--np) - 12px)),108px)}
+.premi li{display:grid;justify-items:center;gap:3px;flex:0 1 auto;max-width:calc(var(--c) + 14px)}
+.premi li>b{font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums}
+.premi li>span{font-size:13px;color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.premi li.svelata>span{color:var(--ink);font-weight:700}.svelata .figu{box-shadow:0 0 0 4px var(--gold),0 6px 14px #0007;animation:gira .5s both}
+.giro-carte .premi{--c:clamp(34px,min(7dvh,calc((100vw - 80px)/var(--np) - 8px)),62px)}.giro-carte .premi li>span{display:none}.giro-carte .premi li>b{font-size:14px}
+.girata{display:flex;align-items:center;justify-content:center;gap:16px;text-align:left;--c:clamp(92px,min(21dvh,38vw),180px)}
+.girata p{display:grid;gap:4px;font-size:17px;color:var(--ink)}.girata p b{font:400 clamp(21px,3.4dvh,32px)/1.1 var(--slab)}.girata small{font-size:14px;color:var(--soft)}
+.girata.mia .figu{box-shadow:0 0 0 4px var(--red),0 6px 14px #0007}.girata.mia p{color:#ffb3b3;font-weight:700}
+.vinte{list-style:none;margin:0;padding:0;display:grid;gap:7px;width:min(420px,100%);--c:clamp(34px,6dvh,48px)}
+.vinte li{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:12px;padding:6px 14px 6px 8px;text-align:left}.vinte .figu b{display:none}.vinte .figu{height:var(--w)}
+.vinte span{flex:1;overflow:hidden}.vinte span b,.vinte small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vinte small{font-size:13px;color:var(--soft)}
+.vinte strong{color:var(--gold);font:400 20px/1 var(--slab)}
+
+/* le mie carte: strette se sono tante, mai tagliate */
+#mano{flex:none;width:100%}#mano:empty{display:none}
+.tue{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 0 6px;--c:clamp(30px,calc((min(100vw,760px) - 24px)/var(--tot) - 6px),min(76px,10.5dvh))}
+.tue .figu{transition:transform .18s}.tue button.figu{padding:calc(var(--w)*.05);cursor:pointer}
+.tue .scelta{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold),0 8px 14px #0006}
+.senza{text-align:center;color:var(--soft);font-size:15px}
+
+/* sul telefono al massimo otto per riga: se se ne comprano tante si va a capo */
+@media(max-width:700px) and (orientation:portrait){.tue{--c:min(calc((100vw - 24px)/var(--riga) - 6.500px),62px,8dvh)}.tue.tante{gap:4px;--c:min(calc((100vw - 24px)/8 - 4.500px),5.400dvh)}
+ #tavolo:has(.tante){--v:32px;gap:6px}#tavolo:has(.tante) .piano{padding:22px 10px 8px;gap:7px}#tavolo:has(.tante) :is(.lotto,.lotto.l2,.lotto.l3){--c:min(12.500dvh,26vw)}#tavolo:has(.tante) .girata{--c:min(12dvh,28vw)}#tavolo:has(.tante) .giro-carte .premi{--c:min(5.200dvh,44px)}#tavolo:has(.tante) .premi{--c:min(11dvh,18vw)}}
+
+/* i quattro prezzi di partenza e «Annulla» stanno su una riga sola */
+#azioni:has([data-x]){flex-wrap:nowrap}#azioni:has([data-x]) button{min-width:0;flex:1 1 0;padding-inline:4px}#azioni:has([data-x]) .lieve{flex:1.5 1 0}
+
+/* tabellone */
+#tabellone{display:none}
+.tab{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.tab .figu{--w:auto;width:100%;height:auto;aspect-ratio:1;padding:3px;border-radius:8px;box-shadow:none;display:block}.tab .figu b{display:none}.tab .figu svg{border-radius:5px}
+.tab .mia{box-shadow:0 0 0 3px var(--gold)}.tab .vince{box-shadow:0 0 0 3px #59d38c}
+.tab .uscita svg,.tab .via svg{filter:grayscale(1);opacity:.28}.tab .uscita::after{content:"";position:absolute;inset:0;background:linear-gradient(45deg,#0000 46%,var(--red) 46% 54%,#0000 54%)}.tab .via{opacity:.45}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:10px}.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda span::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--paper);box-shadow:0 0 0 2px var(--gold)}
+.legenda .uscita::before{box-shadow:inset 0 0 0 1px #0003;background:linear-gradient(45deg,#ddd 42%,var(--red) 42% 58%,#ddd 58%)}.legenda .via::before{box-shadow:none;background:#9a9482}
+.legenda .uscita,.legenda .via{opacity:1}
+@media(min-width:1000px) and (min-height:501px){
+ #tavolo{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,34vw);grid-template-rows:max-content max-content max-content minmax(min-content,1fr) auto;column-gap:26px;justify-items:center;align-items:center;max-width:1500px;width:100%;margin:0 auto}
+ #tavolo>*{grid-column:1}.mazzo{grid-row:4/6;height:100%;align-self:stretch}
+ #tabellone{display:block;grid-column:2;grid-row:1/5;width:100%;background:var(--deep);border-radius:18px;padding:16px;align-self:end}#tabellone:empty{display:none}
+ #mano{grid-column:2;grid-row:5;align-self:start}.tue{--c:min(9dvh,70px)}.tue.tante{--c:min(6.500dvh,48px)}
+ #tavolo:has(#tabellone:empty){grid-template-columns:1fr}.tasto-tab{display:none}.girata{--c:min(17dvh,170px)}
+}
+@media(min-width:1000px) and (min-height:501px) and (max-height:720px){
+ #tavolo{--v:32px;gap:6px 26px}.punti .quante{display:none}.piano{padding:22px 14px 8px;gap:7px}.lotto,.lotto.l2,.lotto.l3{--c:15dvh}.girata{--c:14dvh}.premi{--c:13dvh}.coprono .piano>p{display:none}
+ .vinte{grid-template-columns:1fr 1fr;width:100%}#tabellone{padding:10px;width:76%}.tue,.tue.tante{gap:4px;--c:min(7.200dvh,46px)}.legenda{margin-top:6px;font-size:13px}
+}
+/* telefono di lato: giocatori in colonna, bancarella accanto */
+@media(max-height:500px) and (orientation:landscape){
+ #tavolo{display:grid;grid-template-columns:150px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:4px 10px;padding:6px 12px;align-items:center;justify-items:center;overflow:hidden}
+ .punti{grid-area:1/1/3/2;flex-direction:column;overflow:auto;max-height:100%;width:150px;margin:0;padding:3px;align-self:start;--v:24px}
+ .punti li{width:100%;grid-template-columns:auto 1fr auto;justify-items:start;align-items:center;gap:0 6px;padding:2px 8px 2px 3px;font-size:13px}.punti .quante{display:none}.punti .borsa{font-size:12px}
+ .giro{grid-area:1/3;font-size:12px}.msg{grid-area:1/2;font-size:15px;padding:3px 12px}.mazzo{grid-area:2/2;width:100%;height:100%;max-height:none;min-height:0}#mano{grid-area:2/3;width:auto;max-width:min(34vw,330px)}
+ .tendone{height:22px}.piano{padding:20px 10px 6px;gap:5px;border-bottom-width:5px;grid-auto-flow:column;justify-content:center;align-items:center;column-gap:16px}.piano h2{font-size:15px;max-width:7em}
+ .piano:has(.lotto){grid-auto-flow:row;grid-template-columns:auto minmax(0,auto)}.lotto{grid-column:1;grid-row:1/4;--c:min(30dvh,112px);gap:6px}.lotto.l2{--c:min(24dvh,90px)}.lotto.l3{--c:min(17.5dvh,66px)}.piano:has(.lotto)>:not(.lotto){grid-column:2}.mazzo .piano>.prezzo{flex-direction:column;gap:3px;font-size:14px}.prezzo b{font-size:28px}.mazzo .piano>.timbro{margin:0;font-size:16px;padding:6px 10px}
+ .piano .grido{font-size:20px}.piano>p{font-size:14px}.ventaglio{--c:44px}.premi{--c:min(26dvh,64px,calc(265px/var(--np)))}.giro-carte .premi{--c:32px;width:auto;gap:6px}.girata{--c:min(27dvh,96px);gap:10px}.girata p b{font-size:18px}.girata p{font-size:14px}
+ .coprono .piano{grid-auto-flow:row}.coprono .piano>p{display:none}:is(.coprono,.conto) .piano h2{max-width:none}.premi li>b{font-size:14px}
+ .tue{gap:4px;--c:min(17dvh,50px)}.tue.tante{--c:min(12dvh,40px)}.vinte{--c:30px;gap:4px;grid-template-columns:1fr 1fr;width:100%}.vinte li{padding:3px 10px 3px 5px;gap:8px}.vinte small{display:none}.vinte strong{font-size:16px}.conto .piano{grid-auto-flow:row}
+ .senza{max-width:120px;font-size:13px}#comandi .aiuto{display:none}
+}
+@media(max-height:760px) and (orientation:portrait){#tavolo{--v:32px;gap:6px}.punti .quante{display:none}.msg{font-size:16px;padding:4px 12px}.piano{padding:22px 10px 10px}}
+@media(prefers-reduced-motion:reduce){.bancarella.nuova .piano>*,.figu.nuova,.svelata .figu,.timbro,.prezzo.viva b{animation:none!important}}

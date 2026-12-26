@@ -1,5 +1,5 @@
-import { avviaTavolo, $, esc, metti, avatar } from '../comune/sala.js?v=11';
-import { salotto, bott, plur, lista } from '../comune/gruppo.js?v=2';
+import { avviaTavolo, $, esc, metti, avatar } from '../comune/sala.js?v=12';
+import { salotto, bott, plur, lista } from '../comune/gruppo.js?v=3';
 import * as M from './motore.js?v=2';
 
 const schema = [
